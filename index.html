@@ -354,6 +354,11 @@ nav .math button{border:3px solid #2f80ed}
 .plate{display:flex;min-height:64px;width:100%;background:#fff;border-radius:50%/40%;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-content:center;padding:6px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
 .pc2{font-size:clamp(18px,4.4vw,26px);cursor:pointer}.kid b{font-size:24px}
 .ghost{position:fixed;z-index:60;font-size:44px;transform:translate(-50%,-50%);pointer-events:none}
+.reading{outline:5px solid #ff5d73!important;outline-offset:2px;transform:scale(1.06);transition:transform .15s}
+.pick.wopt,.pick.labeled{word-break:normal;overflow-wrap:normal;hyphens:none}
+.pick.wopt{display:grid;justify-items:center;gap:2px;font-size:clamp(16px,4.3vw,26px)}
+.picks.col{grid-template-columns:minmax(0,1fr);max-width:480px}.picks.col .pick.wopt{padding:12px 14px}.pick.wopt b,.pick.labeled b{display:block;line-height:1.15}.osy{display:block;font-size:.62em;font-weight:600;opacity:.75;letter-spacing:.03em}
+.pick.labeled b{font-size:clamp(14px,3.6vw,18px);color:var(--ink)}.pick.labeled .osy{font-size:clamp(11px,2.8vw,14px);color:var(--ink)}
 .help{background:transparent;border:3px solid var(--blue);color:var(--ink);border-radius:999px;padding:8px 20px;font-size:18px;min-height:48px}
 </style>
 <section class="panel">
@@ -409,6 +414,34 @@ function say(t,rate=0.8){
   }catch(e){}
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+/* Separa en sílabas una palabra o frase en español (para mostrar debajo de las alternativas) */
+function silabear(txt){
+  return String(txt).split(/(\s+|,)/).map(w=>{
+    if(!/[a-záéíóúüñ]/i.test(w))return w;
+    const s=w.toLowerCase(),V='aeiouáéíóúü',strong=c=>'aeoáéóíú'.includes(c);
+    const u=[];for(let i=0;i<s.length;){const t=s.slice(i,i+2);
+      if(['ch','ll','rr','sh'].includes(t)||(['qu','gu'].includes(t)&&/[eéiíé]/.test(s[i+2]||''))){u.push({c:t,v:false});i+=2;continue}
+      u.push({c:s[i],v:V.includes(s[i])||(s[i]==='y'&&i===s.length-1&&i>0)});i++}
+    const n=[];for(let i=0;i<u.length;i++){if(!u[i].v){n.push(u[i]);continue}
+      const last=n[n.length-1];if(last&&last.v&&!(strong(last.c.slice(-1))&&strong(u[i].c))&&!'íú'.includes(u[i].c)&&!'íú'.includes(last.c.slice(-1))){last.c+=u[i].c}else n.push({c:u[i].c,v:true})}
+    const syl=[];let cur='';const ins=['bl','br','cl','cr','dr','fl','fr','gl','gr','kl','kr','pl','pr','tr','tl'];
+    for(let i=0;i<n.length;i++){
+      if(n[i].v){cur+=n[i].c;
+        let j=i+1,cons=[];while(j<n.length&&!n[j].v){cons.push(n[j].c);j++}
+        if(j>=n.length){cur+=cons.join('');syl.push(cur);cur='';i=j;break}
+        let k;if(cons.length<=1)k=0;else if(cons.length===2)k=ins.includes(cons.join(''))?0:1;else if(cons.length===3)k=ins.includes(cons.slice(1).join(''))?1:2;else k=2;
+        cur+=cons.slice(0,k).join('');syl.push(cur);cur=cons.slice(k).join('');i=j-1}
+      else if(!syl.length&&!cur.includes(n[i].c))cur+=n[i].c}
+    if(cur)syl.push(cur);
+    return syl.join('-')}).join('').toUpperCase();
+}
+/* Lee una lista en orden y destaca cada elemento mientras lo lee */
+function sayList(items,rate=0.8){
+  try{speechSynthesis.cancel();
+    items.forEach(([t,el])=>{const u=new SpeechSynthesisUtterance(speakable(t));u.lang=voice?.lang||'es-419';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.1;
+      if(el){u.onstart=()=>{document.querySelectorAll('.reading').forEach(x=>x.classList.remove('reading'));el.classList.add('reading')};u.onend=()=>el.classList.remove('reading')}
+      speechSynthesis.speak(u)})}catch(e){}
+}
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 
 function setStars(){ document.querySelectorAll('.nC').forEach(e=>e.textContent=S.stars);save() }
@@ -751,17 +784,18 @@ function drawFrase(){
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const near=(n,lo,hi)=>{const s=new Set([n]);let t=0;while(s.size<3&&t++<50){const x=n+pick([-2,-1,1,2,3]);if(x>=lo&&x<=hi)s.add(x)}while(s.size<3)s.add(rnd(lo,hi));return shuffle([...s])};
 const numOpts=(n,lo,hi)=>near(n,lo,hi).map(x=>({html:x,label:String(x),ok:x===n,num:true}));
+function readOpts(q,k){const els=[...game.querySelectorAll('[data-j]')];sayList([[q.say,null],...q.opts.map((o,j)=>[(j===q.opts.length-1?'o ':'')+o.label,els[j]])])}
 function choiceGame(m,gen){
   const k='c_'+m;
-  const nw=speak=>{let q;do{q=gen()}while(G[k]&&q.key===G[k].key);G[k]={...q,lock:false,good:null};dr();if(speak&&q.say)setTimeout(()=>say(q.say),300)};
+  const nw=speak=>{let q;do{q=gen()}while(G[k]&&q.key===G[k].key);G[k]={...q,lock:false,good:null};dr();if(speak&&q.say)setTimeout(()=>q.readOpts&&!q.gate?readOpts(G[k],k):say(q.say),300)};
   const dr=()=>{
     const q=G[k];
     const gated=q.gate&&!q.open;
     game.innerHTML=`<div class="big"><p class="hint">${q.hint}</p>${q.good!==null&&q.topWin?q.topWin:q.top}
      ${q.say?`<button class="listen" id="${k}Hear">${SPK}Escuchar</button>`:''}
-     ${gated?OPEN_BTN(k+'Open'):`<div class="${q.opts[0].num?'opts':'picks'+(q.opts.length>3?' four':'')+(q.boxes||q.opts.length===2?' two':'')}">${q.opts.map((o,j)=>`<button class="${o.num?'opt':'pick multi'} ${o.cls||''} ${q.good===j?'good':''}" id="${k}-${j}" data-j="${j}" aria-label="${o.label}">${o.html}</button>`).join('')}</div>`}
+     ${gated?OPEN_BTN(k+'Open'):`<div class="${q.opts[0].num?'opts':'picks'+(q.opts.length>3?' four':'')+(q.boxes||q.opts.length===2?' two':'')+(q.opts.some(o=>String(o.label).length>8&&/wopt/.test(o.cls||''))?' col':'')}">${q.opts.map((o,j)=>`<button class="${o.num?'opt':'pick multi'} ${o.cls||''} ${q.good===j?'good':''}" id="${k}-${j}" data-j="${j}" aria-label="${o.label}">${o.html}</button>`).join('')}</div>`}
      <div class="msg" id="msg">${q.good!==null?'¡Muy bien!':''}</div></div>`;
-    if(q.say)$(k+'Hear').onclick=()=>say(q.say);
+    if(q.say)$(k+'Hear').onclick=()=>q.readOpts?readOpts(q,k):say(q.say);
     if(q.helpSay){const hb=document.createElement('button');hb.className='help';hb.id=k+'Help';hb.textContent=q.helpLbl||'Ayuda';hb.onclick=()=>{helped();say(q.helpSay)};const msgEl=$('msg');msgEl.parentNode.insertBefore(hb,msgEl)}
     if(q.bind)q.bind();
     if(gated){$(k+'Open').onclick=()=>{q.open=true;dr()};return}
@@ -1654,17 +1688,18 @@ Object.assign(GAMES,{dobles,diez,recta,grupos,reparte:['rp',newRep,drawRep],mita
 /* ===================== Isla del Tiempo ===================== */
 const DIAS=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const wordOpts=(ok,pool)=>shuffle([ok,...shuffle(pool.filter(x=>x!==ok)).slice(0,2)]).map(x=>({html:x,label:x,ok:x===ok,cls:'wopt'}));
+const wsyl=x=>{const sy=silabear(x);return `<b>${x.toUpperCase()}</b>${sy.includes('-')?`<small class="osy">${sy}</small>`:''}`};
+const wordOpts=(ok,pool)=>shuffle([ok,...shuffle(pool.filter(x=>x!==ok)).slice(0,2)]).map(x=>({html:wsyl(x),label:x,ok:x===ok,cls:'wopt'}));
 const sayOpts=o=>o.map(x=>x.label).join(', o ');
 const dias=choiceGame('dias',()=>{
   const i=rnd(0,6),after=Math.random()<.6,ok=DIAS[after?(i+1)%7:(i+6)%7],q=`¿Qué día viene ${after?'después del':'antes del'} ${DIAS[i]}?`,opts=wordOpts(ok,DIAS);
-  return {key:q,hint:q,top:`<div class="week">${DIAS.map((d,j)=>`<span class="${j===i?'on':''}">${d.slice(0,2).toUpperCase()}</span>`).join('')}</div>`,say:`${q} ¿${sayOpts(opts)}?`,opts,win:`¡Muy bien! ${after?`Después del ${DIAS[i]} viene el ${ok}`:`Antes del ${DIAS[i]} está el ${ok}`}`,wrong:o=>`No es el ${o.label}. Mira los días en orden`};
+  return {key:q,hint:q,top:`<div class="week">${DIAS.map((d,j)=>`<span class="${j===i?'on':''}">${d.slice(0,2).toUpperCase()}</span>`).join('')}</div>`,say:q,readOpts:true,opts,win:`¡Muy bien! ${after?`Después del ${DIAS[i]} viene el ${ok}`:`Antes del ${DIAS[i]} está el ${ok}`}`,wrong:o=>`No es el ${o.label}. Mira los días en orden`};
 });
 const MOM=[['🥣','desayunar','mañana'],['🌅','sale el sol','mañana'],['🎒','ir al jardín','mañana'],['☕','tomar once','tarde'],['🌇','se pone el sol','tarde'],['🛝','jugar en la plaza después del almuerzo','tarde'],['🌙','salen la luna y las estrellas','noche'],['😴','dormir','noche'],['🪥','lavarse los dientes antes de dormir','noche']];
 const momento=choiceGame('momento',()=>{
   const [e,t,ok]=pick(MOM);
-  return {key:t,hint:`¿Cuándo pasa esto? <b>${t}</b>`,top:`<div class="pic-xl" aria-hidden="true">${e}</div>`,say:`¿Cuándo pasa esto? ${t}. ¿En la mañana, en la tarde o en la noche?`,
-    opts:[['🌅','mañana'],['🌇','tarde'],['🌙','noche']].map(([i,l])=>({html:`${i}<small>${l}</small>`,label:l,ok:l===ok,cls:'labeled'})),win:`¡Muy bien! En la ${ok}`,wrong:o=>`No es en la ${o.label}. Piensa cuándo lo haces tú`};
+  return {key:t,hint:`¿Cuándo pasa esto? <b>${t}</b>`,top:`<div class="pic-xl" aria-hidden="true">${e}</div>`,say:`¿Cuándo pasa esto? ${t}. ¿En la...`,readOpts:true,
+    opts:[['🌅','mañana'],['🌇','tarde'],['🌙','noche']].map(([i,l])=>({html:`${i}${wsyl(l)}`,label:l,ok:l===ok,cls:'labeled'})),win:`¡Muy bien! En la ${ok}`,wrong:o=>`No es en la ${o.label}. Piensa cuándo lo haces tú`};
 });
 function clockSVG(h,m){
   const ha=((h%12)+m/60)*30,ma=m*6,hand=(a,l,w,c)=>`<line x1="100" y1="100" x2="${100+l*Math.sin(a*Math.PI/180)}" y2="${100-l*Math.cos(a*Math.PI/180)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -1687,13 +1722,13 @@ const reloj2=choiceGame('reloj2',()=>{
 const ayer=choiceGame('ayer',()=>{
   const i=rnd(0,6),k=pick(['ayer','mañana','pasado mañana']),ok=DIAS[(i+(k==='ayer'?6:k==='mañana'?1:2))%7];
   const q=`Si hoy es ${DIAS[i]}, ¿qué día ${k==='ayer'?'fue ayer':`será ${k}`}?`,opts=wordOpts(ok,DIAS);
-  return {key:q,hint:q,top:`<div class="week">${DIAS.map((d,j)=>`<span class="${j===i?'on':''}">${d.slice(0,2).toUpperCase()}</span>`).join('')}</div>`,say:`${q} ¿${sayOpts(opts)}?`,opts,win:`¡Muy bien! ${ok}`,wrong:o=>`No es ${o.label}. Hoy es ${DIAS[i]}: cuenta los días`};
+  return {key:q,hint:q,top:`<div class="week">${DIAS.map((d,j)=>`<span class="${j===i?'on':''}">${d.slice(0,2).toUpperCase()}</span>`).join('')}</div>`,say:q,readOpts:true,opts,win:`¡Muy bien! ${ok}`,wrong:o=>`No es ${o.label}. Hoy es ${DIAS[i]}: cuenta los días`};
 });
 const MQ=[['¿En qué mes es Navidad?','diciembre','🎄'],['¿En qué mes son las Fiestas Patrias en Chile?','septiembre','🇨🇱'],['¿En qué mes empieza el año?','enero','🎆'],['¿En qué mes termina el año?','diciembre','🕛'],['¿En qué mes vuelven a clases después del verano?','marzo','🎒']];
 const meses=choiceGame('meses',()=>{
-  if(Math.random()<.5){const i=rnd(0,11),ok=MESES[(i+1)%12],q=`¿Qué mes viene después de ${MESES[i]}?`,opts=wordOpts(ok,MESES);return {key:q,hint:q,top:`<div class="pic-xl" style="font-size:80px" aria-hidden="true">📅</div>`,say:`${q} ¿${sayOpts(opts)}?`,opts,win:`¡Muy bien! Después de ${MESES[i]} viene ${ok}`,wrong:o=>`No es ${o.label}. Recuerda el orden de los meses`}}
+  if(Math.random()<.5){const i=rnd(0,11),ok=MESES[(i+1)%12],q=`¿Qué mes viene después de ${MESES[i]}?`,opts=wordOpts(ok,MESES);return {key:q,hint:q,top:`<div class="pic-xl" style="font-size:80px" aria-hidden="true">📅</div>`,say:q,readOpts:true,opts,win:`¡Muy bien! Después de ${MESES[i]} viene ${ok}`,wrong:o=>`No es ${o.label}. Recuerda el orden de los meses`}}
   const [q,ok,e]=pick(MQ),opts=wordOpts(ok,MESES);
-  return {key:q,hint:q,top:`<div class="pic-xl" style="font-size:80px" aria-hidden="true">${e==='🇨🇱'?flag('Chile'):e}</div>`,say:`${q} ¿${sayOpts(opts)}?`,opts,win:`¡Muy bien! En ${ok}`,wrong:o=>`No es en ${o.label}. Piensa otra vez`};
+  return {key:q,hint:q,top:`<div class="pic-xl" style="font-size:80px" aria-hidden="true">${e==='🇨🇱'?flag('Chile'):e}</div>`,say:q,readOpts:true,opts,win:`¡Muy bien! En ${ok}`,wrong:o=>`No es en ${o.label}. Piensa otra vez`};
 });
 
 /* ===================== Isla del Mundo ===================== */
@@ -1701,8 +1736,8 @@ const HAB=[['🐙','el pulpo','mar'],['🐬','el delfín','mar'],['🦈','el tib
 const HABI={mar:'🌊',selva:'🌴',granja:'🏡',polo:'🧊',desierto:'🏜️'};
 const habitat=choiceGame('habitat',()=>{
   const [e,n,ok]=pick(HAB),others=shuffle(Object.keys(HABI).filter(x=>x!==ok)).slice(0,2);
-  return {key:n,hint:`¿Dónde vive ${n}?`,top:`<div class="pic-xl" aria-hidden="true">${e}</div>`,say:`¿Dónde vive ${n}?`,
-    opts:shuffle([ok,...others]).map(x=>({html:`${HABI[x]}<small>${x}</small>`,label:x,ok:x===ok,cls:'labeled'})),win:`¡Muy bien! ${n} vive en ${ok==='mar'?'el mar':ok==='polo'?'el polo':`la ${ok}`.replace('la desierto','el desierto')}`,wrong:o=>`No, ${n} no vive ahí. Piensa otra vez`};
+  return {key:n,hint:`¿Dónde vive ${n}?`,top:`<div class="pic-xl" aria-hidden="true">${e}</div>`,say:`¿Dónde vive ${n}?`,readOpts:true,
+    opts:shuffle([ok,...others]).map(x=>({html:`${HABI[x]}${wsyl(x)}`,label:x,ok:x===ok,cls:'labeled'})),win:`¡Muy bien! ${n} vive en ${ok==='mar'?'el mar':ok==='polo'?'el polo':`la ${ok}`.replace('la desierto','el desierto')}`,wrong:o=>`No, ${n} no vive ahí. Piensa otra vez`};
 });
 const SON=[['guau guau','🐶','perro'],['miau','🐱','gato'],['muuu','🐄','vaca'],['beee','🐑','oveja'],['cuac cuac','🦆','pato'],['oinc oinc','🐷','chancho'],['quiquiriquí','🐓','gallo'],['croac croac','🐸','sapo'],['jiii jiii','🐴','caballo']];
 const sonidos=choiceGame('sonidos',()=>{
@@ -1713,7 +1748,7 @@ const sonidos=choiceGame('sonidos',()=>{
 const PAISES=Object.keys(FLAGS);
 const bandera=choiceGame('bandera',()=>{
   const c=pick(PAISES),opts=wordOpts(c,PAISES);
-  return {key:c,hint:'¿De qué país es esta bandera?',top:`<div class="bigflag">${flag(c)}</div>`,say:`¿De qué país es esta bandera? ¿${sayOpts(opts)}?`,opts,win:`¡Muy bien! Es la bandera de ${c}`,wrong:o=>`No es la de ${o.label}. Mira bien los colores`};
+  return {key:c,hint:'¿De qué país es esta bandera?',top:`<div class="bigflag">${flag(c)}</div>`,say:'¿De qué país es esta bandera?',readOpts:true,opts,win:`¡Muy bien! Es la bandera de ${c}`,wrong:o=>`No es la de ${o.label}. Mira bien los colores`};
 });
 const bandera2=choiceGame('bandera2',()=>{
   const c=pick(PAISES),others=shuffle(PAISES.filter(x=>x!==c)).slice(0,2);
@@ -1723,8 +1758,8 @@ const bandera2=choiceGame('bandera2',()=>{
 const FAMA=[['🥐','los cruasanes','Francia'],['🍕','la pizza','Italia'],['🍣','el sushi','Japón'],['🦙','Machu Picchu y las llamas','Perú'],['💃','el tango','Argentina'],['☕','el café','Colombia'],['🥨','los pretzels','Alemania'],['🗿','los moái de Isla de Pascua','Chile'],['🌴','el carnaval y la samba','Brasil'],['🥘','la paella','España']];
 const paises=choiceGame('paises',()=>{
   const [e,t,c]=pick(FAMA),others=shuffle(PAISES.filter(x=>x!==c)).slice(0,2);
-  return {key:t,hint:`¿De qué país es ${t}?`,top:`<div class="pic-xl" aria-hidden="true">${e}</div>`,say:`¿De qué país es ${t}?`,
-    opts:shuffle([c,...others]).map(x=>({html:`${flag(x)}<small>${x}</small>`,label:x,ok:x===c,cls:'flagopt labeled'})),win:`¡Muy bien! ${t}: ${c}`,wrong:o=>`No es de ${o.label}. Piensa otra vez`};
+  return {key:t,hint:`¿De qué país es ${t}?`,top:`<div class="pic-xl" aria-hidden="true">${e}</div>`,say:`¿De qué país es ${t}?`,readOpts:true,
+    opts:shuffle([c,...others]).map(x=>({html:`${flag(x)}${wsyl(x)}`,label:x,ok:x===c,cls:'flagopt labeled'})),win:`¡Muy bien! ${t}: ${c}`,wrong:o=>`No es de ${o.label}. Piensa otra vez`};
 });
 const CHQ=[['¿Cuál es la capital de Chile?',['Santiago','Lima','Buenos Aires'],'🏙️'],
  ['¿Cuál es el baile nacional de Chile?',['la cueca','el tango','la samba'],'💃'],
@@ -1737,8 +1772,8 @@ const CHQ=[['¿Cuál es la capital de Chile?',['Santiago','Lima','Buenos Aires']
  ['¿De qué colores es la bandera de Chile?',['blanco, azul y rojo','verde y amarillo','negro y rojo'],'chile']];
 const chile=choiceGame('chile',()=>{
   const [q,o,e]=pick(CHQ);
-  return {key:q,hint:q,top:`<div class="pic-xl" style="font-size:90px" aria-hidden="true">${e==='chile'?`<div class="bigflag">${flag('Chile')}</div>`:e}</div>`,say:`${q} ¿${o.join(', o ')}?`,
-    opts:shuffle(o.map((x,i)=>({html:x,label:x,ok:i===0,cls:'wopt'}))),win:`¡Muy bien! ${o[0]}`,wrong:x=>`No es ${x.label}. Escucha otra vez la pregunta`};
+  return {key:q,hint:q,top:`<div class="pic-xl" style="font-size:90px" aria-hidden="true">${e==='chile'?`<div class="bigflag">${flag('Chile')}</div>`:e}</div>`,say:q,readOpts:true,
+    opts:shuffle(o.map((x,i)=>({html:wsyl(x),label:x,ok:i===0,cls:'wopt'}))),win:`¡Muy bien! ${o[0]}`,wrong:x=>`No es ${x.label}. Escucha otra vez la pregunta`};
 });
 
 /* ===================== Isla de la Escritura ===================== */
