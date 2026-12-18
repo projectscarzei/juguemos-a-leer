@@ -346,6 +346,7 @@ nav .math button{border:3px solid #2f80ed}
 .pile{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:52px;max-width:520px;padding:8px 12px;background:#f6dca0;border-radius:20px}
 .pile .ck{font-size:clamp(30px,7vw,42px);cursor:pointer;user-select:none}.pile .empty{font-weight:700;align-self:center}
 .kids{display:grid;gap:10px;width:100%;max-width:640px}
+.pile.static,.kid.static{cursor:default}.pile.static .ck{cursor:default}
 .kid.target{box-shadow:0 0 0 4px #2bb673,0 5px 0 rgba(0,0,0,.18)}
 .pile .ck{background:none;border-radius:12px;padding:0 2px}.pile .ck.sel{background:#fff;outline:4px solid #ff5d73;transform:translateY(-6px)}
 .kid{background:var(--bg);border-radius:22px;padding:8px 6px 10px;display:grid;justify-items:center;gap:4px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);user-select:none}
@@ -471,7 +472,7 @@ function silabas(){
    <div class="big"><div class="syl">${c}<i>${v}</i></div>
    <button class="listen" id="hearS">${SPK}Escuchar</button>
    <div class="ex">${ex?`${ex[0]} ${s.toLowerCase()}… de ${ex[1]}`:''}</div></div>`;
-  const sayS=()=>{const e=EX[S.c+S.v];say(`${S.c==='M'?'eme':S.c==='P'?'pe':S.c==='S'?'ese':S.c==='L'?'ele':S.c==='T'?'te':'ene'}, con ${S.v.toLowerCase()}... ${(S.c+S.v).toLowerCase()}${e?`. ${(S.c+S.v).toLowerCase()}, de ${e[1]}`:''}`)};
+  const sayS=()=>{const e=EX[S.c+S.v];say(`${S.c==='M'?'eme':S.c==='P'?'pe':S.c==='S'?'ese':S.c==='L'?'ele':S.c==='T'?'te':'ene'}, con ${S.v.toLowerCase()}... ${ph(S.c+S.v)}${e?`. ${ph(S.c+S.v)}, de ${e[1]}`:''}`)};
   game.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;silabas();sayS();explore('silabas',S.c+S.v)});
   game.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.v=b.dataset.v;silabas();sayS();explore('silabas',S.c+S.v)});
   $('hearS').onclick=()=>{sayS();explore('silabas',S.c+S.v)};
@@ -514,6 +515,12 @@ const WLm=WL.filter(w=>w[2].length>=2);
 const SYLS=[...new Set(WL.flatMap(w=>w[2]))];
 const G={};
 const lc=s=>s.toLowerCase();
+/* La voz lee mal algunas sílabas sueltas (ra, wi, ha…): se escriben como palabra con acento para que las pronuncie bien */
+const ph=x=>{let s=String(x).toLowerCase();if(s.length>5||/\s/.test(s))return s;
+  s=s.replace(/^h(?=[aeiouáéíóú])/,'').replace(/w([ie])/g,'gü$1').replace(/w/g,'gu').replace(/k([eiéí])/g,'qu$1').replace(/k/g,'c');
+  if(/[áéíóú]/.test(s)||!/[aeiou]/.test(s))return s;
+  const m=s.match(/[aeo]/)||s.match(/[iu](?=[^iu]*$)/);if(!m)return s;
+  return s.slice(0,m.index)+{a:'á',e:'é',i:'í',o:'ó',u:'ú'}[s[m.index]]+s.slice(m.index+1)};
 function newWord(prev,pool=WL){let w;do{w=pick(pool)}while(prev&&w[1]===prev[1]&&pool.length>1);return w}
 /* Nivel de lectura: 1 = palabras de 2 sílabas simples, 2 = hasta 3 sílabas simples, 3 = todas */
 const SIMPLE=/^(?:[MPSLTNDBVRF]?[AEIOU])$/;
@@ -576,7 +583,7 @@ function newAd(speak){
   G.ad={c,v,sc:null,sv:null,lock:false};drawAd();
   if(speak)setTimeout(sayAd,300);
 }
-function sayAd(){const s=lc(G.ad.c+G.ad.v);say(`${s}... ${s}`,0.6)}
+function sayAd(){const s=ph(G.ad.c+G.ad.v);say(`${s}... ${s}`,0.6)}
 function drawAd(){
   const a=G.ad;
   game.innerHTML=`<div class="big"><p class="hint">Escucha la sílaba y elige su letra y su vocal</p>
@@ -590,7 +597,7 @@ function drawAd(){
   game.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(a.lock)return;a.sv=b.dataset.v;drawAd();checkAd()});
 }
 function checkAd(){
-  const a=G.ad,s=lc(a.c+a.v);
+  const a=G.ad,s=ph(a.c+a.v);
   if(!a.sc||!a.sv)return;
   if(a.sc===a.c&&a.sv===a.v){
     a.lock=true;star();$('adC').className=$('adV').className='slot fill';
@@ -619,14 +626,14 @@ function drawFalta(){
    <div class="word">${w[2].map((s,j)=>`<div class="slot ${j===f.i?(f.lock?'fill':'empty'):''}" ${j===f.i?'id="faGap"':''}>${j===f.i&&!f.lock?'':s}</div>`).join('')}</div>
    <div class="tiles">${f.opts.map(s=>`<button class="tile" id="fa-${s}" data-s="${s}">${s}</button>`).join('')}</div>
    <div class="msg" id="msg"></div></div>`;
-  $('faHear').onclick=()=>say(`${w[1]}... ${w[2].map(lc).join('... ')}`,0.7);
+  $('faHear').onclick=()=>say(`${w[1]}... ${w[2].map(ph).join('... ')}`,0.7);
   game.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
     if(f.lock)return;
     if(b.dataset.s===w[2][f.i]){
       f.lock=true;star();drawFalta();$('msg').textContent='¡Muy bien!';
-      say(`¡Muy bien! ${w[2].map(lc).join('... ')}... ${w[1]}`,0.75);
+      say(`¡Muy bien! ${w[2].map(ph).join('... ')}... ${w[1]}`,0.75);
       next('falta',newFalta,3200);
-    }else{shake(b);$('msg').textContent='Esa no va. Escucha otra vez';say(`${lc(b.dataset.s)} no va. Escucha: ${w[1]}`)}
+    }else{shake(b);$('msg').textContent='Esa no va. Escucha otra vez';say(`${ph(b.dataset.s)} no va. Escucha: ${w[1]}`)}
   });
 }
 
@@ -650,9 +657,9 @@ function drawArma(){
     const t=r.tiles[b.dataset.k];
     if(t.s===w[2][r.n]){
       t.used=true;r.n++;
-      if(r.n===w[2].length){r.lock=true;star();drawArma();say(`¡Muy bien! ${w[2].map(lc).join('... ')}... ${w[1]}`,0.75);next('arma',newArma,3200)}
-      else{drawArma();say(lc(t.s),0.7)}
-    }else{shake(b);$('msg').textContent=r.n?'Esa no sigue. Escucha otra vez':'Así no empieza. Escucha otra vez';say(`${lc(t.s)}... no. Escucha: ${w[1]}`)}
+      if(r.n===w[2].length){r.lock=true;star();drawArma();say(`¡Muy bien! ${w[2].map(ph).join('... ')}... ${w[1]}`,0.75);next('arma',newArma,3200)}
+      else{drawArma();say(ph(t.s),0.7)}
+    }else{shake(b);$('msg').textContent=r.n?'Esa no sigue. Escucha otra vez':'Así no empieza. Escucha otra vez';say(`${ph(t.s)}... no. Escucha: ${w[1]}`)}
   });
 }
 
@@ -672,7 +679,7 @@ function drawLee(){
    <button class="help" id="leHelp">Ayuda: leer por sílabas</button>
    ${l.open?`<div class="picks">${l.opts.map((o,j)=>`<button class="pick ${l.good===j?'good':''}" id="le-${j}" data-j="${j}" aria-label="${o[1]}">${o[0]}</button>`).join('')}</div>`:OPEN_BTN('leOpen')}
    <div class="msg" id="msg"></div></div>`;
-  $('leHelp').onclick=()=>helped()||say(w[2].map(lc).join('...... '),0.55);
+  $('leHelp').onclick=()=>helped()||say(w[2].map(ph).join('...... '),0.55);
   if(!l.open){$('leOpen').onclick=()=>{l.open=true;drawLee()};return}
   game.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{
     if(l.lock)return;
@@ -698,7 +705,7 @@ function drawSi(){
    <button class="help" id="siHelp">Ayuda: leer por sílabas</button>
    <div class="yn"><button class="y" id="siY" data-a="1">SÍ</button><button class="n" id="siN" data-a="0">NO</button></div>
    <div class="msg" id="msg"></div></div>`;
-  $('siHelp').onclick=()=>helped()||say(s.shown[2].map(lc).join('...... '),0.55);
+  $('siHelp').onclick=()=>helped()||say(s.shown[2].map(ph).join('...... '),0.55);
   game.querySelectorAll('.yn button').forEach(b=>b.onclick=()=>{
     if(s.lock)return;
     if((b.dataset.a==='1')===s.match){
@@ -1036,7 +1043,7 @@ const final=choiceGame('final',()=>{
   return {key:w[1],hint:'¿Con qué sílaba termina?',
     top:`<div class="pic-xl" aria-hidden="true">${w[0]}</div><div class="word">${w[2].slice(0,-1).map(x=>`<div class="slot sm">${x}</div>`).join('')}<div class="slot sm empty">?</div></div>`,
     say:`${w[1]}. ¿Cómo termina ${w[1]}?`,opts:shuffle([last,...others]).map(x=>({html:x,label:x,ok:x===last,cls:'syl-o'})),
-    win:`¡Sí! ${w[2].map(lc).join('... ')}. ${w[1]} termina con ${lc(last)}`,wrong:o=>`${w[1]} no termina con ${lc(o.label)}. Escucha el final: ${w[1]}`};
+    win:`¡Sí! ${w[2].map(ph).join('... ')}. ${w[1]} termina con ${ph(last)}`,wrong:o=>`${w[1]} no termina con ${ph(o.label)}. Escucha el final: ${w[1]}`};
 });
 
 /* Cambia una letra: se ve la palabra nueva escrita y hay que leerla */
@@ -1356,7 +1363,7 @@ function silabas2(){
    <div class="big"><div class="syl">${c}<i>${v}</i></div>
    <button class="listen" id="hearS2">${SPK}Escuchar</button>
    <div class="ex">${ex?`${ex[0]} ${lc(sy)}… de ${ex[1]}`:''}${NOTE2[sy]?`<br><small>Ojo: ${NOTE2[sy]}</small>`:''}</div></div>`;
-  const sayS=()=>{const x=G.s2c+G.s2v,e=EX2[x];say(`${LNAME[G.s2c]}, con ${lc(G.s2v)}... ${lc(x)}${NOTE2[x]?'. '+NOTE2[x]:''}${e?`. ${lc(x)}, de ${e[1]}`:''}`)};
+  const sayS=()=>{const x=G.s2c+G.s2v,e=EX2[x];say(`${LNAME[G.s2c]}, con ${ph(G.s2v)}... ${ph(x)}${NOTE2[x]?'. '+NOTE2[x]:''}${e?`. ${ph(x)}, de ${e[1]}`:''}`)};
   game.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{G.s2c=b.dataset.c;silabas2();sayS();explore('silabas2',G.s2c+G.s2v)});
   game.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{G.s2v=b.dataset.v;silabas2();sayS();explore('silabas2',G.s2c+G.s2v)});
   $('hearS2').onclick=()=>{sayS();explore('silabas2',G.s2c+G.s2v)};
@@ -1369,7 +1376,7 @@ function newAd2(speak){
   let c,v;do{c=pick(AD2C);v=pick([...AD2[c]])}while(G.ad2&&G.ad2.c+G.ad2.v===c+v);
   G.ad2={c,v,sc:null,sv:null,lock:false};drawAd2();if(speak)setTimeout(sayAd2,300);
 }
-function sayAd2(){const x=lc(G.ad2.c+G.ad2.v);say(`${x}... ${x}`,0.6)}
+function sayAd2(){const x=ph(G.ad2.c+G.ad2.v);say(`${x}... ${x}`,0.6)}
 function drawAd2(){
   const a=G.ad2;
   game.innerHTML=`<div class="big"><p class="hint">Escucha la sílaba y elige su letra y su vocal</p>
@@ -1383,7 +1390,7 @@ function drawAd2(){
   game.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(a.lock)return;a.sv=b.dataset.v;drawAd2();checkAd2()});
 }
 function checkAd2(){
-  const a=G.ad2,x=lc(a.c+a.v);if(!a.sc||!a.sv)return;
+  const a=G.ad2,x=ph(a.c+a.v);if(!a.sc||!a.sv)return;
   if(a.sc===a.c&&a.sv===a.v){a.lock=true;star();$('ad2C').className=$('ad2V').className='slot fill';$('msg').textContent=`¡Muy bien! ${a.c}${a.v}`;say(`¡Muy bien! ${LNAME[a.c]} con ${lc(a.v)}... ${x}`);next('adivina2',newAd2,3000);return}
   let m;if(a.sc===a.c){m='La letra está bien. Escucha la vocal';a.sv=null}else if(a.sv===a.v){m='La vocal está bien. Escucha la letra';a.sc=null}else{m='Casi… escucha otra vez';a.sc=a.sv=null}
   lose();drawAd2();$('msg').textContent=m;say(`${m}... ${x}... ${x}`,0.7);
@@ -1405,7 +1412,7 @@ const especial=choiceGame('especial',()=>{
   return {key:w,hint:'¿Qué sílaba especial falta?',
     top:`<div class="pic-xl" aria-hidden="true">${e}</div><div class="word">${sy.map((x,j)=>`<div class="slot sm ${j===i?'empty':''}">${j===i?'?':x}</div>`).join('')}</div>`,
     say:`${w}. ¿Qué sílaba falta?`,opts:shuffle([ok,...d]).map(x=>({html:x,label:x,ok:x===ok,cls:'syl-o'})),
-    win:`¡Muy bien! ${sy.map(lc).join('... ')}. ${w}.${h}`,wrong:o=>`Con ${lc(o.label)} no dice ${w}. Escucha otra vez: ${w}`};
+    win:`¡Muy bien! ${sy.map(ph).join('... ')}. ${w}.${h}`,wrong:o=>`Con ${ph(o.label)} no dice ${w}. Escucha otra vez: ${w}`};
 });
 
 Object.assign(GAMES,{empieza2,silabas2:['s2',()=>silabas2(),()=>silabas2()],trazar2:['tz2',newTrazar,drawTrazar],adivina2:['ad2',newAd2,drawAd2],especial});
@@ -1584,36 +1591,38 @@ const grupos=choiceGame('grupos',()=>{
   return {key:g+'x'+k,hint:`Hay ${g} grupos de ${k}. ¿Cuántos hay en total?`,top:`<div class="groups">${Array(g).fill(`<div class="gp">${dots(k,e)}</div>`).join('')}</div>`,
     say:`Hay ${g} grupos de ${k}. ¿Cuántos hay en total?`,opts:numOpts(g*k,2,20),win:`¡Muy bien! ${g} grupos de ${k} son ${g*k}`,wrong:o=>`No son ${o.label}. Cuenta de ${k} en ${k}`};
 });
-/* Repartir: se toca una galleta del montón y luego al niño que la recibe (de a una).
-   Puede repartir disparejo; al final siempre se pregunta cuántas le tocaron a cada uno. */
+/* Repartir: puede responder de inmediato. "Ayuda: repartir de a una" activa el reparto interactivo
+   (tocar una galleta y luego al niño); con ayuda la respuesta no suma puntos. */
 const KIDS=['👧','👦','🧒','👶'];
 function newRep(speak){
   let kids,each;do{kids=rnd(2,4);each=rnd(1,5)}while(kids*each>16||(G.rp&&G.rp.kids===kids&&G.rp.each===each));
-  G.rp={kids,each,tot:kids*each,pile:kids*each,plates:Array(kids).fill(0),K:shuffle(KIDS).slice(0,kids),sel:-1,opts:near(each,1,8),lock:false,good:null};
-  drawRep();if(speak)setTimeout(()=>say(`Reparte ${kids*each} galletas entre ${kids} niños, para que todos tengan lo mismo. Toca una galleta y después al niño`),300);
+  G.rp={kids,each,tot:kids*each,pile:kids*each,plates:Array(kids).fill(0),K:shuffle(KIDS).slice(0,kids),sel:-1,opts:near(each,1,8),lock:false,good:null,help:false};
+  drawRep();if(speak)setTimeout(()=>say(`Hay ${kids*each} galletas para ${kids} niños. Si las repartes para que todos tengan lo mismo, ¿cuántas le tocan a cada uno?`),300);
 }
 function drawRep(msg=''){
-  const r=G.rp,ask=!r.pile;
-  game.innerHTML=`<div class="big"><p class="hint">${ask?'¿Cuántas galletas le tocaron a cada uno?':`Reparte las ${r.tot} galletas entre los ${r.kids} niños, para que todos tengan lo mismo. Toca una galleta y después al niño`}</p>
-   <div class="pile" id="pile">${r.pile?Array.from({length:r.pile},(_,i)=>`<button class="ck ${i===r.sel?'sel':''}" id="ck-${i}" data-i="${i}" aria-label="galleta">🍪</button>`).join(''):'<span class="empty">¡Repartiste todas!</span>'}</div>
-   <div class="kids" style="grid-template-columns:repeat(${r.kids},minmax(0,1fr))">${r.K.map((k,i)=>`<button class="kid ${r.sel>=0?'target':''}" id="kid-${i}" data-i="${i}" aria-label="niño ${i+1}">
+  const r=G.rp;
+  game.innerHTML=`<div class="big"><p class="hint">Hay <b>${r.tot} galletas</b> para <b>${r.kids} niños</b>. Si todos reciben lo mismo, ¿cuántas le tocan a cada uno?</p>
+   <div class="pile ${r.help?'':'static'}" id="pile">${r.pile?Array.from({length:r.pile},(_,i)=>`<button class="ck ${i===r.sel?'sel':''}" id="ck-${i}" data-i="${i}" aria-label="galleta" ${r.help?'':'tabindex="-1"'}>🍪</button>`).join(''):'<span class="empty">¡Repartiste todas!</span>'}</div>
+   <div class="kids" style="grid-template-columns:repeat(${r.kids},minmax(0,1fr))">${r.K.map((k,i)=>`<button class="kid ${r.help&&r.sel>=0?'target':''} ${r.help?'':'static'}" id="kid-${i}" data-i="${i}" aria-label="niño ${i+1}">
      <span class="kf">${k}</span><span class="plate">${Array.from({length:r.plates[i]},()=>`<span class="pc2" data-k="${i}" role="button" aria-label="devolver galleta">🍪</span>`).join('')}</span></button>`).join('')}</div>
-   ${ask?`<div class="opts">${r.opts.map((x,j)=>`<button class="opt ${r.good===j?'good':''}" id="rp-${j}" data-j="${j}">${x}</button>`).join('')}</div>`:''}
+   ${r.help?'<p class="lbl">Toca una galleta y después al niño que la recibe. Toca una galleta de un plato para devolverla</p>':'<button class="help" id="rpHelp">Ayuda: repartir de a una</button>'}
+   <div class="opts">${r.opts.map((x,j)=>`<button class="opt ${r.good===j?'good':''}" id="rp-${j}" data-j="${j}">${x}</button>`).join('')}</div>
    <div class="msg" id="msg">${msg||(r.good!==null?'¡Muy bien!':'')}</div></div>`;
-  game.querySelectorAll('.ck').forEach(c=>c.onclick=()=>{if(r.lock)return;const i=+c.dataset.i;r.sel=r.sel===i?-1:i;drawRep()});
-  game.querySelectorAll('.kid').forEach(k=>k.onclick=e=>{
-    if(r.lock)return;
-    if(e.target.closest('.pc2')){const i=+e.target.closest('.pc2').dataset.k;r.plates[i]--;r.pile++;r.sel=-1;drawRep();return}
-    if(!r.pile)return;
-    if(r.sel<0){drawRep('Primero toca una galleta del montón');say('Primero toca una galleta');return}
-    const i=+k.dataset.i;r.pile--;r.plates[i]++;r.sel=-1;
-    if(!r.pile){drawRep();say('¡Repartiste todas! ¿Cuántas le tocaron a cada uno?')}else drawRep();
-  });
+  if(!r.help)$('rpHelp').onclick=()=>{helped();r.help=true;drawRep();say('Toca una galleta y después al niño que la recibe')};
+  if(r.help){
+    game.querySelectorAll('.ck').forEach(c=>c.onclick=()=>{if(r.lock)return;const i=+c.dataset.i;r.sel=r.sel===i?-1:i;drawRep()});
+    game.querySelectorAll('.kid').forEach(k=>k.onclick=e=>{
+      if(r.lock)return;
+      if(e.target.closest('.pc2')){const i=+e.target.closest('.pc2').dataset.k;r.plates[i]--;r.pile++;r.sel=-1;drawRep();return}
+      if(!r.pile)return;
+      if(r.sel<0){drawRep('Primero toca una galleta del montón');say('Primero toca una galleta');return}
+      const i=+k.dataset.i;r.pile--;r.plates[i]++;r.sel=-1;drawRep();if(!r.pile)say('¡Repartiste todas! ¿Cuántas le tocaron a cada uno?');
+    });
+  }
   game.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
-    if(r.lock)return;const v=r.opts[b.dataset.j],fair=r.plates.every(x=>x===r.each);
-    if(v===r.each&&fair){r.lock=true;r.good=+b.dataset.j;star();drawRep();say(`¡Muy bien! ${r.tot} galletas entre ${r.kids} son ${r.each} para cada uno`);next('reparte',newRep,3000)}
-    else{shake(b);const m=fair?'Cuenta las galletas de un solo plato':'Mira los platos: ¿todos tienen la misma cantidad? Puedes devolver galletas tocándolas';
-      $('msg').textContent=m;say(`No son ${v}. ${m}`)}
+    if(r.lock)return;const v=r.opts[b.dataset.j];
+    if(v===r.each){r.lock=true;r.good=+b.dataset.j;star();drawRep();say(`¡Muy bien! ${r.tot} galletas entre ${r.kids} son ${r.each} para cada uno`);next('reparte',newRep,3000)}
+    else{shake(b);const m=r.help?'Mira los platos: ¿todos tienen la misma cantidad? Cuenta uno':'Puedes usar la ayuda para repartir de a una';$('msg').textContent=m;say(`No son ${v}. ${m}`)}
   });
 }
 const mitad=choiceGame('mitad',()=>{
@@ -1786,8 +1795,8 @@ const ICONS='MPSLTN'.split(''),VV='AEIOU'.split('');
 const oyesil=choiceGame('oyesil',()=>{
   const c=pick(ICONS),v=pick(VV),sy=c+v,c2=pick(ICONS.filter(x=>x!==c)),v2=pick(VV.filter(x=>x!==v));
   const opts=shuffle([sy,c+v2,c2+v]);
-  return {key:sy,hint:'Escucha la sílaba y toca la que está escrita',top:`<div class="mystery" aria-hidden="true">${SPK}</div>`,say:`${lc(sy)}... ${lc(sy)}`,
-    opts:opts.map(x=>({html:x,label:x,ok:x===sy,num:true})),win:`¡Muy bien! Esa es la sílaba ${lc(sy)}`,wrong:o=>`Esa dice ${lc(o.label)}. Escucha otra vez: ${lc(sy)}`};
+  return {key:sy,hint:'Escucha la sílaba y toca la que está escrita',top:`<div class="mystery" aria-hidden="true">${SPK}</div>`,say:`${ph(sy)}... ${ph(sy)}`,
+    opts:opts.map(x=>({html:x,label:x,ok:x===sy,num:true})),win:`¡Muy bien! Esa es la sílaba ${ph(sy)}`,wrong:o=>`Esa dice ${ph(o.label)}. Escucha otra vez: ${ph(sy)}`};
 });
 const startCV=w=>/^(?:[MPSLTNDBVRFGC]?[AEIOU])$/.test(w[2][0])&&w[2].length>=2&&w[2].length<=3;
 const silpic=choiceGame('silpic',()=>{
@@ -1795,8 +1804,8 @@ const silpic=choiceGame('silpic',()=>{
   const same=shuffle(W.filter(x=>x[2][0][0]===sy[0]&&x[2][0]!==sy))[0];
   const rest=shuffle(W.filter(x=>x[2][0][0]!==sy[0]&&x!==same));
   const d=[same||rest[1],rest[0]];
-  return {key:w[1],hint:'¿Qué dibujo empieza con esta sílaba?',top:`<div class="read">${sy}</div>`,say:'',helpSay:lc(sy),helpLbl:'Ayuda: escuchar la sílaba',
-    opts:shuffle([w,...d]).map(x=>({html:x[0],label:x[1],ok:x===w})),win:`¡Muy bien! ${w[1]} empieza con ${lc(sy)}`,wrong:o=>`${o.label} no empieza con esa sílaba. Mírala otra vez`,miss:w[1]};
+  return {key:w[1],hint:'¿Qué dibujo empieza con esta sílaba?',top:`<div class="read">${sy}</div>`,say:'',helpSay:ph(sy),helpLbl:'Ayuda: escuchar la sílaba',
+    opts:shuffle([w,...d]).map(x=>({html:x[0],label:x[1],ok:x===w})),win:`¡Muy bien! ${w[1]} empieza con ${ph(sy)}`,wrong:o=>`${o.label} no empieza con esa sílaba. Mírala otra vez`,miss:w[1]};
 });
 function uneGen(n){
   const W=WL.filter(x=>x[2].length===n&&x[1].length<=9),w=pick(W);
@@ -1805,8 +1814,8 @@ function uneGen(n){
   return {key:w[1],miss:w[1],hint:'Toca cada sílaba para escucharla. Júntalas y elige el dibujo',
     top:`<div class="une">${w[2].map((x,i)=>`<button class="usy" id="us-${i}" data-s="${x}">${x}</button>`).join('<span class="plus">+</span>')}</div>`,
     say:'Toca cada sílaba para escucharla, y luego júntalas',
-    bind:()=>game.querySelectorAll('.usy').forEach(b=>b.onclick=()=>{b.classList.remove('on');void b.offsetWidth;b.classList.add('on');say(lc(b.dataset.s),0.7)}),
-    opts:shuffle([w,...d]).map(x=>({html:x[0],label:x[1],ok:x===w})),win:`¡Muy bien! ${w[2].map(lc).join('... ')}... ${w[1]}`,wrong:o=>`Ese es ${o.label}. Toca otra vez las sílabas y júntalas`};
+    bind:()=>game.querySelectorAll('.usy').forEach(b=>b.onclick=()=>{b.classList.remove('on');void b.offsetWidth;b.classList.add('on');say(ph(b.dataset.s),0.7)}),
+    opts:shuffle([w,...d]).map(x=>({html:x[0],label:x[1],ok:x===w})),win:`¡Muy bien! ${w[2].map(ph).join('... ')}... ${w[1]}`,wrong:o=>`Ese es ${o.label}. Toca otra vez las sílabas y júntalas`};
 }
 const une=choiceGame('une',()=>uneGen(2));
 const une3=choiceGame('une3',()=>uneGen(3));
