@@ -608,7 +608,10 @@ function miss(w){if(!w)return;w=String(w).toLowerCase();S.miss[w]=(S.miss[w]||0)
 function today(o=0){const d=new Date();d.setDate(d.getDate()+o);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function dayRec(k){const t=today();S.day[t]=S.day[t]||{a:0,e:0};S.day[t][k]++}
 function shake(b){b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');lose()}
-function next(m,fn,ms=2600){setTimeout(()=>{if(S.mode===m)fn(true)},ms)}
+/* Espera a que la voz termine de hablar (y una pausa corta) antes de seguir */
+function afterSpeech(fn,min=900){const t0=Date.now();const chk=()=>{let busy=false;try{busy=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
+  if(busy&&Date.now()-t0<25000)setTimeout(chk,250);else setTimeout(fn,700)};setTimeout(chk,min)}
+function next(m,fn){afterSpeech(()=>{if(S.mode===m)fn(true)})}
 
 /* Adivina la sílaba: solo sonido */
 function newAd(speak){
@@ -636,7 +639,7 @@ function checkAd(){
     a.lock=true;star();$('adC').className=$('adV').className='slot fill';
     $('msg').textContent=`¡Muy bien! ${a.c}${a.v}`;
     say(`¡Muy bien! ${NAME[a.c]} con ${lc(a.v)}... ${s}`);
-    next('adivina',newAd,3000);return;
+    next('adivina',newAd);return;
   }
   let m;
   if(a.sc===a.c){m='La letra está bien. Escucha la vocal';a.sv=null}
@@ -665,7 +668,7 @@ function drawFalta(){
     if(b.dataset.s===w[2][f.i]){
       f.lock=true;star();drawFalta();$('msg').textContent='¡Muy bien!';
       say(`¡Muy bien! ${w[2].map(ph).join('... ')}... ${w[1]}`,0.75);
-      next('falta',newFalta,3200);
+      next('falta',newFalta);
     }else{shake(b);$('msg').textContent='Esa no va. Escucha otra vez';say(`${ph(b.dataset.s)} no va. Escucha: ${w[1]}`)}
   });
 }
@@ -690,7 +693,7 @@ function drawArma(){
     const t=r.tiles[b.dataset.k];
     if(t.s===w[2][r.n]){
       t.used=true;r.n++;
-      if(r.n===w[2].length){r.lock=true;star();drawArma();say(`¡Muy bien! ${w[2].map(ph).join('... ')}... ${w[1]}`,0.75);next('arma',newArma,3200)}
+      if(r.n===w[2].length){r.lock=true;star();drawArma();say(`¡Muy bien! ${w[2].map(ph).join('... ')}... ${w[1]}`,0.75);next('arma',newArma)}
       else{drawArma();say(ph(t.s),0.7)}
     }else{shake(b);$('msg').textContent=r.n?'Esa no sigue. Escucha otra vez':'Así no empieza. Escucha otra vez';say(`${ph(t.s)}... no. Escucha: ${w[1]}`)}
   });
@@ -717,7 +720,7 @@ function drawLee(){
   game.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{
     if(l.lock)return;
     const o=l.opts[b.dataset.j];
-    if(o===w){l.lock=true;l.good=+b.dataset.j;star();drawLee();$('msg').textContent=`¡Leíste ${w[1]}!`;say(`¡Muy bien! Leíste ${w[1]}`);next('lee',newLee,2800)}
+    if(o===w){l.lock=true;l.good=+b.dataset.j;star();drawLee();$('msg').textContent=`¡Leíste ${w[1]}!`;say(`¡Muy bien! Leíste ${w[1]}`);next('lee',newLee)}
     else{miss(w[1]);shake(b);$('msg').textContent='Ese no es. Lee otra vez';say(`Ese es ${o[1]}. Lee otra vez`)}
   });
 }
@@ -744,7 +747,7 @@ function drawSi(){
     if((b.dataset.a==='1')===s.match){
       s.lock=true;star();
       const t=s.match?`¡Sí! Dice ${s.shown[1]}`:`¡Muy bien! Dice ${s.shown[1]}, y el dibujo es ${s.w[1]}`;
-      $('msg').textContent=t;say(t);next('si',newSi,3000);
+      $('msg').textContent=t;say(t);next('si',newSi);
     }else{miss(s.shown[1]);shake(b);$('msg').textContent='Mira otra vez. Lee despacio';say('Mira otra vez. Lee despacio')}
   });
 }
@@ -775,7 +778,7 @@ function drawFrase(){
   game.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{
     if(f.lock)return;
     const o=f.opts[b.dataset.j];
-    if(o===f.ok){f.lock=true;f.good=+b.dataset.j;star();drawFrase();$('msg').textContent='¡Leíste la frase!';say(`¡Muy bien! ${lc(f.txt)}`);next('frase',newFrase,2800)}
+    if(o===f.ok){f.lock=true;f.good=+b.dataset.j;star();drawFrase();$('msg').textContent='¡Leíste la frase!';say(`¡Muy bien! ${lc(f.txt)}`);next('frase',newFrase)}
     else{miss(lc(f.txt));shake(b);$('msg').textContent='Ese no es. Lee otra vez';say(`Ese dibujo dice ${lc(phrase(...o))}. Lee otra vez`)}
   });
 }
@@ -801,7 +804,7 @@ function choiceGame(m,gen){
     if(gated){$(k+'Open').onclick=()=>{q.open=true;dr()};return}
     game.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
       if(q.lock)return;const o=q.opts[b.dataset.j];
-      if(o.ok){q.lock=true;q.good=+b.dataset.j;star();dr();say(q.win);next(m,nw,2800)}
+      if(o.ok){q.lock=true;q.good=+b.dataset.j;star();dr();say(q.win);next(m,nw)}
       else{if(q.miss||['lee2','especial','final'].includes(m))miss(q.miss||q.key);shake(b);$('msg').textContent='Casi… intenta otra vez';say(q.wrong?q.wrong(o):'Intenta otra vez')}
     });
   };
@@ -1018,7 +1021,7 @@ function drawTabla(){
     const [si,sj]=t.sel.split('-'),[i,j]=b.dataset.id.split('-');
     if(t.sel===b.dataset.id){
       t.placed.add(t.sel);t.sel=null;const nm=pieceName(t,attrs(t,+i,+j));
-      if(t.placed.size===t.pieces.length){t.lock=true;star();drawTabla();say('¡Muy bien! Completaste la tabla');next('tabla',newTabla,3200)}
+      if(t.placed.size===t.pieces.length){t.lock=true;star();drawTabla();say('¡Muy bien! Completaste la tabla');next('tabla',newTabla)}
       else{drawTabla();$('msg').textContent='¡Bien!';say(`¡Bien! ${nm}`)}
     }else{
       shake(b);
@@ -1055,7 +1058,7 @@ function drawDict(){
     const want=t.pieces[t.idx],[si,sj]=want.split('-'),[i,j]=b.dataset.id.split('-');
     if(want===b.dataset.id){
       t.placed.add(want);t.idx++;
-      if(t.idx>=t.pieces.length){t.lock=true;star();drawDict();$('msg').textContent='¡Muy bien!';say('¡Muy bien! Pusiste todas las figuras');next('dicta',newDict,3200)}
+      if(t.idx>=t.pieces.length){t.lock=true;star();drawDict();$('msg').textContent='¡Muy bien!';say('¡Muy bien! Pusiste todas las figuras');next('dicta',newDict)}
       else{drawDict();$('msg').textContent='¡Bien!';say(`¡Bien! Ahora: ${curName()}`)}
     }else{
       shake(b);
@@ -1129,7 +1132,7 @@ function drawCuento(){
     if(c.lock)return;
     if(b.dataset.w===l[1]){
       star();c.li++;
-      if(c.li>=lines.length){c.lock=true;drawCuento();say(`¡Muy bien! ${lines.map(x=>x[0].replace('___',x[1])).join(' ')}`,0.85);next('cuento',newCuento,9000)}
+      if(c.li>=lines.length){c.lock=true;drawCuento();say(`¡Muy bien! ${lines.map(x=>x[0].replace('___',x[1])).join(' ')}`,0.85);next('cuento',newCuento)}
       else{mkOpts();drawCuento();say(`¡Sí! ${l[0].replace('___',l[1])}`)}
     }else{shake(b);$('msg').textContent='Esa palabra no va. Lee otra vez';say(`${b.dataset.w}... no va. Lee otra vez`)}
   });
@@ -1179,7 +1182,7 @@ function drawTrazar(){
     for(let i=3;i<gd.length;i+=12){const isG=gd[i]>128,isU=ud[i]>0;if(isG){g++;if(isU)cov++}if(isU){u++;if(wd[i]<10)out++}}
     const c=g?cov/g:0,o=u?out/u:1;
     if(c>=.5&&o<=.3){star();$('msg').textContent='¡Muy bien!';say(`¡Muy bien! Trazaste la ${lc(TZ[t.i])}`);
-      setTimeout(()=>{if(S.mode===md){t.i=(t.i+1)%TZ.length;t.pts=[];drawTrazar()}},1800)}
+      afterSpeech(()=>{if(S.mode===md){t.i=(t.i+1)%TZ.length;t.pts=[];drawTrazar()}})}
     else{shake(cv);const m=!u?'Primero repasa la letra':o>.3?'Trata de no salirte de la letra':'Te falta repasar una parte';$('msg').textContent=m;say(m)}
   };
 }
@@ -1259,7 +1262,7 @@ function drawMaze(){
     const nx=z.path[z.pos+1];
     if(nx&&nx[0]===r&&nx[1]===c){
       z.pos++;z.trail.add(r+'-'+c);
-      if(z.pos===z.path.length-1){z.lock=true;star();drawMaze();say('¡Muy bien! El ratón llegó al queso');next('laberinto',newMaze,2800)}
+      if(z.pos===z.path.length-1){z.lock=true;star();drawMaze();say('¡Muy bien! El ratón llegó al queso');next('laberinto',newMaze)}
       else{drawMaze();say(z.rule.ops?`¡Bien! ${mzRule(z).s}`:String(z.grid[r][c]),0.9)}
     }else{shake(b);$('msg').textContent='Por ahí no. Revisa la regla';say(`${z.grid[r][c]}... por ahí no. ${mzRule(z).s}`)}
   });
@@ -1425,7 +1428,7 @@ function drawAd2(){
 }
 function checkAd2(){
   const a=G.ad2,x=ph(a.c+a.v);if(!a.sc||!a.sv)return;
-  if(a.sc===a.c&&a.sv===a.v){a.lock=true;star();$('ad2C').className=$('ad2V').className='slot fill';$('msg').textContent=`¡Muy bien! ${a.c}${a.v}`;say(`¡Muy bien! ${LNAME[a.c]} con ${lc(a.v)}... ${x}`);next('adivina2',newAd2,3000);return}
+  if(a.sc===a.c&&a.sv===a.v){a.lock=true;star();$('ad2C').className=$('ad2V').className='slot fill';$('msg').textContent=`¡Muy bien! ${a.c}${a.v}`;say(`¡Muy bien! ${LNAME[a.c]} con ${lc(a.v)}... ${x}`);next('adivina2',newAd2);return}
   let m;if(a.sc===a.c){m='La letra está bien. Escucha la vocal';a.sv=null}else if(a.sv===a.v){m='La vocal está bien. Escucha la letra';a.sc=null}else{m='Casi… escucha otra vez';a.sc=a.sv=null}
   lose();drawAd2();$('msg').textContent=m;say(`${m}... ${x}... ${x}`,0.7);
 }
@@ -1473,7 +1476,7 @@ function drawOrdena(){
   game.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
     if(o.lock)return;const t=o.tiles[b.dataset.j];
     if(t.w===o.ws[o.n]){t.used=true;o.n++;
-      if(o.n===o.ws.length){o.lock=true;star();drawOrdena();say(`¡Muy bien! ${lc(o.f[1])}`);next('ordena',newOrdena,3000)}
+      if(o.n===o.ws.length){o.lock=true;star();drawOrdena();say(`¡Muy bien! ${lc(o.f[1])}`);next('ordena',newOrdena)}
       else{drawOrdena();say(lc(t.w),0.8)}}
     else{shake(b);$('msg').textContent=o.n?'Esa palabra no sigue. Lee otra vez':'La frase no empieza así';say(`${lc(t.w)}... no va ahí`)}
   });
@@ -1556,7 +1559,7 @@ function drawMemo(){
     m.pair=[];m.open.push(i);m.fresh=[i];const c=m.cards[i];if(c.k==='p')say(c.n,0.85);
     if(m.open.length===2){const [x,y]=m.open.map(j=>m.cards[j]);
       if(x.p===y.p){m.pair=[...m.open];m.open.forEach(j=>m.done.add(j));m.open=[];drawMemo();star();say(`¡Son pareja! ${x.k==='w'?x.w[1]:y.w[1]}`);
-        if(m.done.size===m.cards.length)setTimeout(()=>{if(S.mode==='memorice'){say('¡Muy bien! Encontraste todos los pares');next('memorice',newMemo,2400)}},1200);return}
+        if(m.done.size===m.cards.length)afterSpeech(()=>{if(S.mode==='memorice'){say('¡Muy bien! Encontraste todos los pares');next('memorice',newMemo)}},300);return}
       m.wrong=[...m.open];m.open=[]}
     drawMemo();
   });
@@ -1586,7 +1589,7 @@ function drawSudoku(){
   game.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
     if(u.lock)return;const k=u.order[u.pos],ok=u.sol[Math.floor(k/u.N)][k%u.N];
     if(u.SYM[b.dataset.j]===ok){u.pos++;star();
-      if(u.pos>=u.order.length){u.lock=true;drawSudoku();say('¡Muy bien! Completaste el sudoku');next('sudoku',newSudoku,2800)}else{drawSudoku();say('¡Bien!')}}
+      if(u.pos>=u.order.length){u.lock=true;drawSudoku();say('¡Muy bien! Completaste el sudoku');next('sudoku',newSudoku)}else{drawSudoku();say('¡Bien!')}}
     else{shake(b);$('msg').textContent='Esa figura ya está en la fila o en la columna';say('Esa figura ya está en la fila o en la columna. Mira otra vez')}
   });
 }
@@ -1655,7 +1658,7 @@ function drawRep(msg=''){
   }
   game.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
     if(r.lock)return;const v=r.opts[b.dataset.j];
-    if(v===r.each){r.lock=true;r.good=+b.dataset.j;star();drawRep();say(`¡Muy bien! ${r.tot} galletas entre ${r.kids} son ${r.each} para cada uno`);next('reparte',newRep,3000)}
+    if(v===r.each){r.lock=true;r.good=+b.dataset.j;star();drawRep();say(`¡Muy bien! ${r.tot} galletas entre ${r.kids} son ${r.each} para cada uno`);next('reparte',newRep)}
     else{shake(b);const m=r.help?'Mira los platos: ¿todos tienen la misma cantidad? Cuenta uno':'Puedes usar la ayuda para repartir de a una';$('msg').textContent=m;say(`No son ${v}. ${m}`)}
   });
 }
@@ -1801,7 +1804,7 @@ function writeGame(m,gen){
     const press=(c,b,tile)=>{
       if(q.lock)return;
       if(c===chars[q.n]){if(tile)tile.used=true;q.n++;while(chars[q.n]===' '&&!q.full)q.n++;
-        if(q.n>=chars.length){q.lock=true;star();dr();say(`¡Muy bien! ${lc(q.t)}`);next(m,nw,2600)}else dr()}
+        if(q.n>=chars.length){q.lock=true;star();dr();say(`¡Muy bien! ${lc(q.t)}`);next(m,nw)}else dr()}
       else{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');if(!q.errs){lose();miss(q.t)}q.errs++;$('msg').textContent=q.errs>=3?'Te marco la letra que sigue':'Esa no es. Escucha otra vez';say(`Esa no es. ${q.say}`)}
     };
     game.querySelectorAll('.kk').forEach(b=>b.onclick=()=>press(b.dataset.c,b));
@@ -2067,7 +2070,7 @@ function runStep(){const r=S.run;if(!r)return;const m=r.list[r.i],e=GAMES[m];if(
 function updRun(){const b=$('runbar'),r=S.run;if(!b)return;if(!r){b.hidden=true;return}b.hidden=false;
   b.textContent=r.kind==='daily'?`⭐ Desafío del día · ${Math.min(r.i+1,r.list.length)} de ${r.list.length}`:`👑 Jefe · ${Math.min(r.i+1,r.list.length)} de ${r.list.length} · ${'❤️'.repeat(Math.max(0,r.lives))}${'🤍'.repeat(3-Math.max(0,r.lives))}`}
 function runAdvance(){const r=S.run;if(!r||S.mode!==r.list[r.i])return;r.i++;
-  if(r.i>=r.list.length)setTimeout(()=>{if(S.run===r)endRun(true)},1500);else setTimeout(()=>{if(S.run===r)runStep()},1500)}
+  if(r.i>=r.list.length)afterSpeech(()=>{if(S.run===r)endRun(true)});else afterSpeech(()=>{if(S.run===r)runStep()})}
 function runLife(){const r=S.run;if(!r||r.kind!=='boss')return;r.lives--;updRun();if(r.lives<=0)setTimeout(()=>{if(S.run===r)endRun(false)},1200)}
 function endRun(ok){
   const r=S.run;S.run=null;updRun();
