@@ -156,6 +156,18 @@ nav button[aria-pressed=true]{background:var(--blue);color:var(--on-blue)}
       <p>Las etapas se abren con 3 aciertos en cada juego de la etapa anterior. Pueden abrirlas todas aquí (protegido con una operación para que el niño no lo use).</p>
       <form id="pForm" class="pform"><label for="pAns" id="pQ">¿Cuánto es 7 × 8?</label><input id="pAns" inputmode="numeric" autocomplete="off"><button class="hbtn" type="submit" id="pGo">Abrir todo</button></form>
       <div class="msg" id="pMsg"></div>
+      <h3>Puntos para comprar</h3>
+      <p>Activa o desactiva la Tienda (ropa del personaje) y la Casa. Para cambiarlo hay que responder una operación.</p>
+      <div class="gtog"><button class="hbtn tog" id="pTogShop" type="button"></button><button class="hbtn tog" id="pTogHome" type="button"></button></div>
+      <form id="pGForm" class="pform" hidden><label for="pGAns" id="pGQ"></label><input id="pGAns" inputmode="numeric" autocomplete="off"><button class="hbtn" type="submit">Confirmar</button><button class="hbtn" type="button" id="pGCancel">Cancelar</button></form>
+      <div class="msg" id="pGMsg"></div>
+      <h3>Voz</h3>
+      <p>Las voces dependen del computador o celular. Si hay pocas, se pueden instalar más voces en español en la configuración del sistema.</p>
+      <p class="pform"><label for="pVoz">Voz en español</label><select id="pVoz" class="psel"></select></p>
+      <p class="pform"><label for="pVozEn">Voz en inglés</label><select id="pVozEn" class="psel"></select></p>
+      <p class="pform"><label for="pVel">Velocidad</label><select id="pVel" class="psel"><option value="0.85">Más lenta</option><option value="1">Normal</option><option value="1.15">Más rápida</option></select>
+        <label for="pTono">Tono</label><select id="pTono" class="psel"><option value="0.9">Grave</option><option value="1.1">Normal</option><option value="1.35">Agudo</option></select>
+        <button class="hbtn" type="button" id="pProbar">Probar voz</button></p>
       <p class="pform"><label for="pLim">Tiempo máximo de juego seguido</label><select id="pLim"><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="20">20 minutos</option><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option><option value="0">Sin límite</option></select></p>
       <p><button class="hbtn danger" id="pReset">Borrar todo el progreso</button></p>
     </div>
@@ -397,11 +409,33 @@ nav .math button{border:3px solid #2f80ed}
 .hpet.jump svg{animation:jump .6s}.hpet.zz svg{rotate:-12deg}
 .hpet .bub{position:absolute;left:50%;top:-22%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:2px 10px;font-size:clamp(18px,3.5vw,28px);box-shadow:0 3px 0 rgba(0,0,0,.15);white-space:nowrap}
 #homeShop h3{margin:0 0 10px;font-size:22px}
+.plan2d{aspect-ratio:4/3!important;background:#8fd16f}
+.plan2d .plan{position:absolute;inset:0;width:100%;height:100%}
+.plan2d .hit{font-size:clamp(17px,3.6vw,32px);filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
+.plan2d .hit.k-fly{font-size:clamp(13px,2.6vw,22px)}
+.plan2d .rug{width:20%;height:13%;opacity:.9}
+.plan2d .hpet{width:clamp(38px,8.5%,74px)}
+.plan2d .hpet .bub{font-size:clamp(14px,2.6vw,22px)}
+.plan2d .shelf.hs{left:44%;top:53%;font-size:clamp(12px,2.2vw,18px);transform:translate(-50%,-50%);padding:0 4px}
+.alab{position:absolute;font-size:clamp(9px,1.6vw,13px);font-weight:700;color:#1b2a6b;background:rgba(255,255,255,.7);border-radius:6px;padding:0 5px;pointer-events:none;white-space:nowrap}
+.alock{position:absolute;display:grid;place-content:center;gap:2px;background:rgba(27,42,107,.55);color:#fff;border:0;border-radius:4px;font:inherit;cursor:pointer;z-index:6;text-align:center;padding:4px}
+.alock b{font-size:clamp(12px,2.4vw,20px)}.alock span{font-weight:700;font-size:clamp(11px,2vw,17px)}
+.alock span svg,.alock span img{width:1.1em;height:1.1em;vertical-align:-.15em}
+.pick.labeled b.enN{font-size:clamp(34px,8vw,56px);line-height:1}
+.alock.sel{outline:4px solid #ffd23f;outline-offset:-4px}
+.zbuy{display:grid;justify-items:center;gap:6px;text-align:center;margin-bottom:12px}.zbuy b{font-size:24px}
+#homeShop .items+h3{margin-top:14px}
+
 .shelf.hs{left:16%;top:36%}
 .tlock{position:fixed;inset:0;z-index:100;background:rgba(27,42,107,.92);display:grid;place-items:center;padding:16px}
 .tlbox{background:var(--card);color:var(--ink);border-radius:28px;padding:24px;max-width:520px;width:100%;display:grid;justify-items:center;gap:8px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25)}
 .tlbox h2{margin:0;font-size:clamp(26px,6vw,36px)}.tlbox p{margin:0;font-size:19px;font-weight:600}
 .tlbox .pform{justify-content:center;margin-top:8px}.tlbox .gbig{width:110px}
+.gtog{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}.hbtn.tog{background:#2bb673;color:#fff}.hbtn.tog.off{background:#c9c4b5;color:#1b2a6b}
+#pLim,.psel{font:inherit;font-size:17px;padding:8px 10px;border-radius:12px;border:3px solid var(--blue);background:var(--bg);color:var(--ink);max-width:100%}
+.enPic{font-size:clamp(46px,11vw,80px);line-height:1.1}.enSw{display:block;width:clamp(56px,14vw,96px);aspect-ratio:1;border-radius:18px;border:3px solid #1b2a6b}
+.enN{font-size:clamp(40px,10vw,70px);line-height:1}.enWord{font-size:clamp(40px,10vw,72px);font-weight:700;color:var(--ink);background:#fff;border-radius:20px;padding:6px 24px;display:inline-block;letter-spacing:.03em}
+.enCount{font-size:clamp(30px,7vw,48px);max-width:520px;margin:0 auto;letter-spacing:.08em;line-height:1.35;word-break:break-all}
 #pLim{font:inherit;font-size:17px;padding:8px 10px;border-radius:12px;border:3px solid var(--blue);background:var(--bg);color:var(--ink)}
 .v .pic.hid{filter:grayscale(1) brightness(1.4);opacity:.8}.v .pic.reveal{animation:yay .8s}
 .alb{grid-column:1/-1;margin:6px 0 0;font-size:22px}
@@ -445,7 +479,7 @@ const VOW=['A','E','I','O','U'];
 const EX={MA:['✋','mano'],ME:['🪼','medusa'],MO:['🐒','mono'],MU:['🐄','muuu, la vaca'],PA:['🦆','pato'],PE:['🐶','perro'],PI:['🍍','piña'],PO:['🐔','pollo'],PU:['🚪','puerta'],SA:['🐸','sapo'],SE:['🌱','semilla'],SI:['🪑','silla'],SO:['☀️','sol'],LA:['✏️','lápiz'],LE:['🦁','león'],LI:['🍋','limón'],LO:['🦜','loro'],LU:['🌙','luna'],TA:['☕','taza'],TO:['🍅','tomate'],TI:['🦈','tiburón'],TU:['🌷','tulipán'],NA:['🍊','naranja'],NI:['👶','niño'],NU:['☁️','nube']};
 const SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
-const S={mode:'vocales',stars:0,q:null,c:null,v:null,lock:false,unlockAll:false,pt:1,chars:{},playSec:0,playDay:'',limitMin:20,zones:{casa:1},zone:'casa',exp:{},streak:0,lastChal:'',chals:0,medals:{},home:{},bosses:{},time:{},day:{},err:{},miss:{},best:0,combo:0,run:null,shopTab:'ropa',pOK:false,nv:1,world:null,lastW:0,rl:1,cl:1,mz:1,bl:1,dn:1,ok:0,ko:0,per:{},own:{},eq:{color:'amarillo',hat:'ninguno',glasses:'ninguno',extra:'ninguno'},gname:'Lulo'};
+const S={mode:'vocales',stars:0,q:null,c:null,v:null,lock:false,unlockAll:false,vname:'',venName:'',vrate:1,vpitch:1.1,noShop:false,noHome:false,pt:1,chars:{},playSec:0,playDay:'',limitMin:20,zones:{casa:1},zone:'casa',exp:{},streak:0,lastChal:'',chals:0,medals:{},home:{},bosses:{},time:{},day:{},err:{},miss:{},best:0,combo:0,run:null,shopTab:'ropa',pOK:false,nv:1,world:null,lastW:0,rl:1,cl:1,mz:1,bl:1,dn:1,ok:0,ko:0,per:{},own:{},eq:{color:'amarillo',hat:'ninguno',glasses:'ninguno',extra:'ninguno'},gname:'Lulo'};
 const $=id=>document.getElementById(id);
 const game=$('game');
 
@@ -453,9 +487,16 @@ let voice=null;
 function pickVoice(){
   const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
   const pref=['es-CL','es-419','es-US','es-MX','es-AR','es-ES'];
-  voice=pref.map(p=>vs.find(v=>v.lang.replace('_','-')===p)).find(Boolean)||vs[0]||null;
+  voice=vs.find(v=>v.name===S.vname)||pref.map(p=>vs.find(v=>v.lang.replace('_','-')===p)).find(Boolean)||vs[0]||null;
 }
-try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+let enVoice=null;
+function pickEn(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));enVoice=vs.find(v=>v.name===S.venName)||['en-US','en-GB','en-AU'].map(p=>vs.find(v=>v.lang.replace('_','-')===p)).find(Boolean)||vs[0]||null}
+function pickAll(){pickVoice();pickEn();if(typeof fillVoices==='function')fillVoices()}
+try{pickAll();speechSynthesis.onvoiceschanged=pickAll}catch(e){}
+const vRate=r=>r*(S.vrate||1),vPitch=()=>S.vpitch||1.1;
+/* Lee partes en español y en inglés, una después de otra */
+function sayMix(parts){try{speechSynthesis.cancel();parts.forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(l==='en'?t:speakable(t));
+  if(l==='en'){u.lang=enVoice?.lang||'en-US';if(enVoice)u.voice=enVoice;u.rate=vRate(.75)}else{u.lang=voice?.lang||'es-419';if(voice)u.voice=voice;u.rate=vRate(.8)}u.pitch=vPitch();speechSynthesis.speak(u)})}catch(e){}}
 /* La voz del navegador lee "de 10 en 10" como fecha; se dice con palabras */
 const NW={1:'uno',2:'dos',3:'tres',5:'cinco',10:'diez',20:'veinte',50:'cincuenta',100:'cien',500:'quinientos',1000:'mil',2000:'dos mil'};
 const speakable=t=>String(t).replace(/\$(\d{1,3}(?:\.\d{3})*)/g,(m,n)=>n.replace(/\./g,'')+' pesos').replace(/(\d+) en (\d+)/g,(m,a,b)=>NW[a]&&NW[b]?`${NW[a]} en ${NW[b]}`:m);
@@ -463,7 +504,7 @@ function say(t,rate=0.8){
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(speakable(t));
-    u.lang=voice?.lang||'es-419';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.1;
+    u.lang=voice?.lang||'es-419';if(voice)u.voice=voice;u.rate=vRate(rate);u.pitch=vPitch();
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -492,7 +533,7 @@ function silabear(txt){
 /* Lee una lista en orden y destaca cada elemento mientras lo lee */
 function sayList(items,rate=0.8){
   try{speechSynthesis.cancel();
-    items.forEach(([t,el])=>{const u=new SpeechSynthesisUtterance(speakable(t));u.lang=voice?.lang||'es-419';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.1;
+    items.forEach(([t,el])=>{const u=new SpeechSynthesisUtterance(speakable(t));u.lang=voice?.lang||'es-419';if(voice)u.voice=voice;u.rate=vRate(rate);u.pitch=vPitch();
       if(el){u.onstart=()=>{document.querySelectorAll('.reading').forEach(x=>x.classList.remove('reading'));el.classList.add('reading')};u.onend=()=>el.classList.remove('reading')}
       speechSynthesis.speak(u)})}catch(e){}
 }
@@ -851,7 +892,7 @@ const numOpts=(n,lo,hi)=>near(n,lo,hi).map(x=>({html:x,label:String(x),ok:x===n,
 function readOpts(q,k){const els=[...game.querySelectorAll('[data-j]')];sayList([[q.say,null],...q.opts.map((o,j)=>[(j===q.opts.length-1?'o ':'')+o.label,els[j]])])}
 function choiceGame(m,gen){
   const k='c_'+m;
-  const nw=speak=>{let q;do{q=gen()}while(G[k]&&q.key===G[k].key);G[k]={...q,lock:false,good:null};dr();if(speak&&q.say)setTimeout(()=>q.readOpts&&!q.gate?readOpts(G[k],k):say(q.say),300)};
+  const nw=speak=>{let q;do{q=gen()}while(G[k]&&q.key===G[k].key);G[k]={...q,lock:false,good:null};dr();if(speak&&q.say)setTimeout(()=>q.sayFn?q.sayFn():q.readOpts&&!q.gate?readOpts(G[k],k):say(q.say),300)};
   const dr=()=>{
     const q=G[k];
     const gated=q.gate&&!q.open;
@@ -859,14 +900,14 @@ function choiceGame(m,gen){
      ${q.say?`<button class="listen" id="${k}Hear">${SPK}Escuchar</button>`:''}
      ${gated?OPEN_BTN(k+'Open'):`<div class="${q.opts[0].num?'opts':'picks'+(q.opts.length>3?' four':'')+(q.boxes||q.opts.length===2?' two':'')+(q.opts.some(o=>String(o.label).length>8&&/wopt/.test(o.cls||''))?' col':'')}">${q.opts.map((o,j)=>`<button class="${o.num?'opt':'pick multi'} ${o.cls||''} ${q.good===j?'good':''}" id="${k}-${j}" data-j="${j}" aria-label="${o.label}">${o.html}</button>`).join('')}</div>`}
      <div class="msg" id="msg">${q.good!==null?'¡Muy bien!':''}</div></div>`;
-    if(q.say)$(k+'Hear').onclick=()=>q.readOpts?readOpts(q,k):say(q.say);
+    if(q.say)$(k+'Hear').onclick=()=>q.sayFn?q.sayFn():q.readOpts?readOpts(q,k):say(q.say);
     if(q.helpSay){const hb=document.createElement('button');hb.className='help';hb.id=k+'Help';hb.textContent=q.helpLbl||'Ayuda';hb.onclick=()=>{helped();say(q.helpSay)};const msgEl=$('msg');msgEl.parentNode.insertBefore(hb,msgEl)}
     if(q.bind)q.bind();
     if(gated){$(k+'Open').onclick=()=>{q.open=true;dr()};return}
     game.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
       if(q.lock)return;const o=q.opts[b.dataset.j];
-      if(o.ok){q.lock=true;q.good=+b.dataset.j;star();dr();say(q.win);next(m,nw)}
-      else{if(q.miss||['lee2','especial','final'].includes(m))miss(q.miss||q.key);shake(b);$('msg').textContent='Casi… intenta otra vez';say(q.wrong?q.wrong(o):'Intenta otra vez')}
+      if(o.ok){q.lock=true;q.good=+b.dataset.j;star();dr();q.winFn?q.winFn():say(q.win);next(m,nw)}
+      else{if(q.miss||['lee2','especial','final'].includes(m))miss(q.miss||q.key);shake(b);$('msg').textContent='Casi… intenta otra vez';q.wrongFn?q.wrongFn(o):say(q.wrong?q.wrong(o):'Intenta otra vez')}
     });
   };
   return [k,nw,dr];
@@ -1968,6 +2009,45 @@ function drawPaint(){
   });
 }
 Object.assign(GAMES,{colorea:['pt',newPaint,drawPaint]});
+/* ===================== Isla del Inglés (voz en inglés del navegador) ===================== */
+const EN_COL=[['red','rojo','#ff3b30'],['blue','azul','#2f80ed'],['green','verde','#2bb673'],['yellow','amarillo','#ffd23f'],['orange','naranjo','#ff9a3c'],['purple','morado','#9b51e0'],['pink','rosado','#ff8fb8'],['black','negro','#222'],['white','blanco','#fff'],['brown','café','#8a5a2b']];
+const EN_NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const EN_ANI=[['dog','perro','🐶'],['cat','gato','🐱'],['fish','pez','🐟'],['bird','pájaro','🐦'],['cow','vaca','🐮'],['horse','caballo','🐴'],['pig','chancho','🐷'],['duck','pato','🦆'],['lion','león','🦁'],['monkey','mono','🐵'],['rabbit','conejo','🐰'],['frog','rana','🐸'],['bear','oso','🐻'],['elephant','elefante','🐘']];
+const EN_FOOD=[['apple','manzana','🍎'],['banana','plátano','🍌'],['milk','leche','🥛'],['bread','pan','🍞'],['egg','huevo','🥚'],['cake','torta','🍰'],['cheese','queso','🧀'],['ice cream','helado','🍦'],['grapes','uvas','🍇'],['carrot','zanahoria','🥕'],['orange','naranja','🍊'],['water','agua','💧']];
+const EN_BODY=[['eye','ojo','👁️'],['nose','nariz','👃'],['mouth','boca','👄'],['ear','oreja','👂'],['hand','mano','✋'],['foot','pie','🦶'],['tooth','diente','🦷'],['leg','pierna','🦵'],['arm','brazo','💪']];
+const EN_THING=[['house','casa','🏠'],['car','auto','🚗'],['ball','pelota','⚽'],['book','libro','📖'],['sun','sol','☀️'],['moon','luna','🌙'],['star','estrella','⭐'],['tree','árbol','🌳'],['flower','flor','🌸'],['bed','cama','🛏️'],['chair','silla','🪑'],['shoe','zapato','👟']];
+const EN_GREET=[['Hello!','¡Hola!','👋'],['Good morning!','¡Buenos días!','🌅'],['Good night!','¡Buenas noches!','🌙'],['Thank you!','¡Gracias!','🙏'],['Happy birthday!','¡Feliz cumpleaños!','🎂'],['I love you!','¡Te quiero!','❤️'],['I am hungry','Tengo hambre','🍽️'],['I am sleepy','Tengo sueño','😴'],["Let's play!",'¡Vamos a jugar!','⚽'],['I am happy','Estoy feliz','😄']];
+const enPic=(e,w)=>`<span class="enPic">${e}</span>`;
+function enChoice(m,list,{n=3,mk=it=>enPic(it[2]),intro='Escucha en inglés y toca el dibujo',top=()=>'',hint=()=>'Escucha en inglés y toca el dibujo',read=false}={}){
+  return choiceGame(m,()=>{
+    const pool=typeof list==='function'?list():list,it=pick(pool),others=shuffle(pool.filter(x=>x[2]!==it[2]&&x[0]!==it[0])).slice(0,n-1);
+    const ask=()=>read?say(intro):sayMix([[intro,'es'],[it[0],'en'],[it[0],'en']]);
+    return {key:it[0],hint:hint(it),top:top(it),say:intro,sayFn:ask,
+      opts:shuffle([it,...others]).map(x=>({html:mk(x),label:x[1],ok:x===it,cls:'labeled'})),
+      winFn:()=>sayMix([['¡Muy bien!','es'],[it[0],'en'],[`es ${it[1]}`,'es']]),
+      wrongFn:o=>{const x=pool.find(p=>p[1]===o.label);sayMix([['Eso es','es'],[x?x[0]:o.label,'en'],['Busca','es'],[it[0],'en']])},
+      bind:read?()=>{const hb=document.createElement('button');hb.className='help';hb.textContent='Escuchar la palabra';hb.onclick=()=>{helped();sayMix([[it[0],'en']])};const me=$('msg');me.parentNode.insertBefore(hb,me)}:null};
+  });
+}
+const encolor=enChoice('encolor',EN_COL,{mk:c=>`<span class="enSw" style="background:${c[2]}"></span>`});
+const ennum=enChoice('ennum',EN_NUM.slice(1).map((w,i)=>[w,String(i+1),'n'+(i+1)]),{mk:x=>`<b class="enN">${x[1]}</b>`,intro:'Escucha el número en inglés y tócalo'});
+const enanim=enChoice('enanim',EN_ANI);
+const enfood=enChoice('enfood',EN_FOOD);
+const enbody=enChoice('enbody',EN_BODY,{n:4});
+const enthing=enChoice('enthing',EN_THING,{n:4});
+const engreet=enChoice('engreet',EN_GREET,{intro:'Escucha la frase en inglés. ¿Qué dibujo va con ella?'});
+const enread=enChoice('enread',()=>[...EN_ANI,...EN_THING,...EN_FOOD].filter(x=>!x[0].includes(' ')),{read:true,intro:'Lee la palabra en inglés y toca el dibujo',
+  hint:()=>'Lee la palabra en inglés y toca su dibujo',top:it=>`<div class="enWord">${it[0]}</div>`});
+const encount=choiceGame('encount',()=>{
+  const it=pick([...EN_ANI,...EN_THING.filter(x=>!['sun','moon'].includes(x[0]))]),k=rnd(2,10),ws=shuffle([1,2,3,4,5,6,7,8,9,10].filter(x=>x!==k)).slice(0,2);
+  return {key:it[0]+k,hint:'How many? · ¿Cuántos hay? Cuenta en inglés',top:`<div class="enCount">${it[2].repeat(k)}</div>`,say:'x',
+    sayFn:()=>sayMix([['How many?','en'],['Cuenta en inglés: one, two, three…','es']]),
+    opts:shuffle([k,...ws]).map(x=>({html:`<b class="enN">${x}</b><span class="osy">${EN_NUM[x]}</span>`,label:String(x),ok:x===k,cls:'labeled'})),
+    winFn:()=>sayMix([['¡Muy bien! Hay','es'],[EN_NUM[k],'en'],[EN_NUM[k],'en']]),
+    wrongFn:o=>sayMix([['Cuenta otra vez despacito','es'],['one, two, three…','en']])};
+});
+Object.assign(GAMES,{encolor,ennum,enanim,enfood,enbody,enthing,engreet,enread,encount});
+
 /* ---------- Amigo guía (personaje original), tienda y mapa ---------- */
 const SHOP={
  color:{t:'Color',items:[['amarillo','#ffc93c',0],['celeste','#5ec8f2',20],['rosado','#ff8fb8',20],['verde','#5fd38d',25],['morado','#a77bf3',30],['naranjo','#ff9a3c',30],['rojo','#ff6262',35]]},
@@ -2016,7 +2096,7 @@ function renderGuide(){
   mood('happy');
 }
 
-const TITLES={colorea:'Colorea por letras',oyesil:'Escucha y busca la sílaba',silpic:'¿Qué dibujo empieza así?',une:'Une las sílabas',une3:'Une tres sílabas',dias:'Los días',momento:'Mañana, tarde o noche',reloj:'El reloj',reloj2:'Y media',ayer:'Ayer y mañana',meses:'Los meses',habitat:'¿Dónde vive?',sonidos:'¿Quién hace este sonido?',bandera:'¿De qué país es?',bandera2:'Busca la bandera',paises:'Cosas de cada país',chile:'Conoce Chile',copia:'Copia la palabra',letra:'La letra que falta',dictado:'Dictado con fichas',teclado:'Escribe con el teclado',dictado2:'Palabras largas',frasedic:'Escribe la frase',dobles:'Los dobles',diez:'Amigos del 10',recta:'Saltos en la recta',grupos:'Grupos iguales',reparte:'Repartir',mitad:'La mitad',opfalta:'El número escondido',signo:'¿Más o menos?',cadena:'Cadenas de operaciones',ordena:'Ordena la frase',lee2:'Lee palabras difíciles',responde:'Lee y responde',resta:'Restas con dibujos',calc:'Sumas y restas',problemas:'Problemas',memorice:'Memorice',sudoku:'Sudoku de figuras',vocales:'Las vocales',empieza:'¿Con qué empieza?',silabas:'Junta sílabas',trazar:'Traza las letras',empieza2:'Letras nuevas',silabas2:'Sílabas difíciles',trazar2:'Traza letras difíciles',adivina2:'Adivina la sílaba difícil',especial:'Sílabas especiales',adivina:'Adivina la sílaba',falta:'La sílaba que falta',final:'¿Cómo termina?',arma:'Arma la palabra',
+const TITLES={encolor:'Colors · Colores',ennum:'Numbers · Números',enanim:'Animals · Animales',enfood:'Food · Comida',enbody:'My body · Mi cuerpo',enthing:'Things · Cosas',engreet:'Hello! · Frases',encount:'How many? · ¿Cuántos?',enread:'Read in English · Lee en inglés',colorea:'Colorea por letras',oyesil:'Escucha y busca la sílaba',silpic:'¿Qué dibujo empieza así?',une:'Une las sílabas',une3:'Une tres sílabas',dias:'Los días',momento:'Mañana, tarde o noche',reloj:'El reloj',reloj2:'Y media',ayer:'Ayer y mañana',meses:'Los meses',habitat:'¿Dónde vive?',sonidos:'¿Quién hace este sonido?',bandera:'¿De qué país es?',bandera2:'Busca la bandera',paises:'Cosas de cada país',chile:'Conoce Chile',copia:'Copia la palabra',letra:'La letra que falta',dictado:'Dictado con fichas',teclado:'Escribe con el teclado',dictado2:'Palabras largas',frasedic:'Escribe la frase',dobles:'Los dobles',diez:'Amigos del 10',recta:'Saltos en la recta',grupos:'Grupos iguales',reparte:'Repartir',mitad:'La mitad',opfalta:'El número escondido',signo:'¿Más o menos?',cadena:'Cadenas de operaciones',ordena:'Ordena la frase',lee2:'Lee palabras difíciles',responde:'Lee y responde',resta:'Restas con dibujos',calc:'Sumas y restas',problemas:'Problemas',memorice:'Memorice',sudoku:'Sudoku de figuras',vocales:'Las vocales',empieza:'¿Con qué empieza?',silabas:'Junta sílabas',trazar:'Traza las letras',empieza2:'Letras nuevas',silabas2:'Sílabas difíciles',trazar2:'Traza letras difíciles',adivina2:'Adivina la sílaba difícil',especial:'Sílabas especiales',adivina:'Adivina la sílaba',falta:'La sílaba que falta',final:'¿Cómo termina?',arma:'Arma la palabra',
   lee:'Lee y elige',si:'¿Dice lo mismo?',frase:'Lee la frase',cambia:'Cambia una letra',cuento:'Cuentos con huecos',
   cuenta:'¿Cuántos son?',sigue:'¿Qué número falta?',suma:'Sumas con dibujos',mas:'¿Dónde hay más?',balanza:'La balanza',dinero:'La tiendita',
   patron:'Completa el patrón',nova:'¿Cuál no pertenece?',simon:'Simón dice',laberinto:'El laberinto',tabla:'Ordena en la tabla',dicta:'Tabla dictada'};
@@ -2051,7 +2131,9 @@ const WORLDS=[
  {t:'Isla del Mundo',d:'Animales, países y Chile',c:'#2a7a4a',g:[['habitat','🐧',1],['bandera','🏳️',2,'r'],['bandera2','🚩',2],['paises','🌍',3],['chile','🗿',3,'r']],
    stages:{0:'Etapa 1 · Animales',1:'Etapa 2 · Banderas',3:'Etapa 3 · Países y Chile'}},
  {t:'Isla de la Escritura',d:'Copiar, completar y escribir · ¡puntos dobles!',c:'#c2410c',x2:1,g:[['copia','✍️',1,'r'],['letra','🔤',2,'r'],['dictado','👂',2,'r'],['teclado','⌨️',2,'r'],['dictado2','📝',3,'r'],['frasedic','💬',3,'r']],
-   stages:{0:'Etapa 1 · Copiar',2:'Etapa 2 · Dictado',4:'Etapa 3 · Palabras y frases'}}
+   stages:{0:'Etapa 1 · Copiar',2:'Etapa 2 · Dictado',4:'Etapa 3 · Palabras y frases'}},
+ {t:'Isla del Inglés',d:'Colores, números y palabras en inglés',c:'#c2255c',g:[['encolor','🎨',1],['ennum','🔢',1],['enanim','🐶',1],['enfood','🍎',2],['enbody','👃',2],['enthing','🏠',2],['engreet','👋',3],['encount','⭐',3],['enread','📖',3,'r']],
+   stages:{0:'Etapa 1 · Primeras palabras',3:'Etapa 2 · Mi mundo',6:'Etapa 3 · Frases, contar y leer'}}
 ];
 const isRead=m=>WORLDS.some(w=>w.g.some(g=>g[0]===m&&g[3]==='r'));
 const mult=()=>isRead(S.mode)?2:1;
@@ -2070,19 +2152,20 @@ const ISL=[
  {x:165,y:300,land:'#ffb26b',deco:'🧮',deco2:'➕'},
  {x:635,y:505,land:'#7fd6e6',deco:'⏰',deco2:'📅'},
  {x:635,y:710,land:'#8fd39b',deco:'🌎',deco2:'🗿'},
- {x:635,y:300,land:'#ffa07a',deco:'✏️',deco2:'📝'}
+ {x:635,y:300,land:'#ffa07a',deco:'✏️',deco2:'📝'},
+ {x:400,y:915,land:'#ffa8c8',deco:'💂',deco2:'☕'}
 ];
-const DECO=[['🌴','🐚','🦀','🌺'],['🌲','🍄','🦊','🌳'],['⛰️','❄️','🐐','🌨️'],['🌋','💎','🪨','🦎'],['➕','➖','🔢','🧮'],['⏰','📅','⌛','🌙'],['🌎','🐧','🗺️','🦜'],['✏️','📝','🔤','📒']];
+const DECO=[['🌴','🐚','🦀','🌺'],['🌲','🍄','🦊','🌳'],['⛰️','❄️','🐐','🌨️'],['🌋','💎','🪨','🦎'],['➕','➖','🔢','🧮'],['⏰','📅','⌛','🌙'],['🌎','🐧','🗺️','🦜'],['✏️','📝','🔤','📒'],['💂','☕','🚌','🎡']];
 function worldWins(w){return WORLDS[w].g.reduce((n,[m])=>n+(S.per[m]||0),0)}
 function renderMap(){
   if(S.world==null)renderIslands();else renderWorld(S.world);
 }
 function renderIslands(){
   const cur=S.lastW??0;
-  const route='M165 130 C 330 40, 470 40, 635 130 C 770 190, 770 280, 635 335 C 470 250, 330 250, 165 335 C 30 400, 30 480, 165 540 C 330 450, 470 450, 635 540 C 770 600, 770 690, 635 745 C 470 655, 330 655, 165 745';
-  $('worlds').innerHTML=`<div class="islands"><svg viewBox="0 0 800 880" role="group" aria-label="Mapa de islas">
+  const route='M165 130 C 330 40, 470 40, 635 130 C 770 190, 770 280, 635 335 C 470 250, 330 250, 165 335 C 30 400, 30 480, 165 540 C 330 450, 470 450, 635 540 C 770 600, 770 690, 635 745 C 470 655, 330 655, 165 745 C 60 820, 200 940, 400 950';
+  $('worlds').innerHTML=`<div class="islands"><svg viewBox="0 0 800 1090" role="group" aria-label="Mapa de islas">
     <defs><pattern id="wv" width="60" height="26" patternUnits="userSpaceOnUse"><path d="M0 13 Q15 3 30 13 T60 13" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/></pattern></defs>
-    <rect width="800" height="880" rx="34" fill="#3fa8e0"/><rect width="800" height="880" rx="34" fill="url(#wv)"/>
+    <rect width="800" height="1090" rx="34" fill="#3fa8e0"/><rect width="800" height="1090" rx="34" fill="url(#wv)"/>
     <path d="${route}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="2 18" stroke-linecap="round" opacity=".9"/>
     ${ISL.map((it,i)=>{const w=WORLDS[i],n=worldWins(i);return `<g class="isl" id="isl-${i}" data-w="${i}" tabindex="0" role="button" aria-label="${w.t}">
       <ellipse cx="${it.x}" cy="${it.y+40}" rx="150" ry="62" fill="#f6dca0"/><ellipse cx="${it.x}" cy="${it.y+30}" rx="128" ry="50" fill="${it.land}"/>
@@ -2094,7 +2177,7 @@ function renderIslands(){
     <g class="here-g">${guideSVG(S.eq,'happy').replace(/^<svg[^>]*>/,`<svg x="${ISL[cur].x+70}" y="${ISL[cur].y-70}" width="70" height="80" viewBox="0 -8 200 232">`)}</g></svg>
   </div>`;
   $('worlds').querySelectorAll('.isl').forEach(g=>{const go=()=>{S.world=+g.dataset.w;S.lastW=S.world;save();renderMap();try{scrollTo(0,0)}catch(e){}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
-  $('bubble').textContent=pick([`¡Hola! Soy ${S.gname}. ¿A qué isla vamos hoy?`,`Toca una isla para ver sus juegos`,`Con tus puntos me puedes comprar ropa en la tienda`]);
+  $('bubble').textContent=pick([`¡Hola! Soy ${S.gname}. ¿A qué isla vamos hoy?`,`Toca una isla para ver sus juegos`,...(shopOn()?[`Con tus puntos me puedes comprar ropa en la tienda`]:[]),...(homeOn()?[`Con tus puntos puedes decorar mi casa`]:[])]);
 }
 function renderWorld(wi){
   const w=WORLDS[wi],ROW=118,st=w.stages||{};
@@ -2164,6 +2247,25 @@ function buy(cat,id){
    if(+$('pAns').value===pa*pb){S.unlockAll=!S.unlockAll;save();$('pMsg').textContent=S.unlockAll?'Listo: todas las etapas están abiertas':'Listo: las etapas vuelven a abrirse por avance';renderMap()}
    else $('pMsg').textContent='Respuesta incorrecta';
    $('pAns').value='';pq();upd()});}
+/* Tienda y Casa: un adulto las activa o desactiva respondiendo una operación */
+const shopOn=()=>!S.noShop,homeOn=()=>!S.noHome;
+function applyGam(){
+  $('toShop').hidden=!shopOn();$('toHome').hidden=!homeOn();$('tabCasa').hidden=!homeOn();
+  $('pTogShop').textContent=`🛍️ Tienda: ${shopOn()?'activada':'desactivada'}`;$('pTogShop').classList.toggle('off',!shopOn());
+  $('pTogHome').textContent=`🏠 Casa: ${homeOn()?'activada':'desactivada'}`;$('pTogHome').classList.toggle('off',!homeOn());
+  if((!$('shopView').hidden&&!shopOn())||(!$('homeView').hidden&&!homeOn()))view('map');
+}
+{let ga=0,gb=0,want=null;
+ const ask=k=>{want=k;ga=rnd(6,9);gb=rnd(6,9);const on=k==='shop'?shopOn():homeOn(),nm=k==='shop'?'la Tienda':'la Casa';
+   $('pGQ').textContent=`Para ${on?'desactivar':'activar'} ${nm}: ¿cuánto es ${ga} × ${gb}?`;$('pGForm').hidden=false;$('pGMsg').textContent='';$('pGAns').value='';try{$('pGAns').focus()}catch(e){}};
+ $('pTogShop').onclick=()=>ask('shop');$('pTogHome').onclick=()=>ask('home');
+ $('pGCancel').onclick=()=>{want=null;$('pGForm').hidden=true;$('pGMsg').textContent=''};
+ $('pGForm').addEventListener('submit',e=>{e.preventDefault();if(!want)return;
+   if(+$('pGAns').value===ga*gb){
+     if(want==='shop')S.noShop=!S.noShop;else S.noHome=!S.noHome;save();
+     $('pGMsg').textContent=want==='shop'?`Listo: la Tienda está ${shopOn()?'activada':'desactivada'}`:`Listo: la Casa está ${homeOn()?'activada':'desactivada'}`;
+     want=null;$('pGForm').hidden=true;applyGam()}
+   else{ask(want);$('pGMsg').textContent='Respuesta incorrecta'}});}
 $('gname').addEventListener('input',e=>{S.gname=e.target.value.trim()||'Lulo';$('shopTitle').textContent=`Tienda de ${S.gname}`;save()});
 
 /* ===================== Desafío del día y jefe de isla ===================== */
@@ -2205,7 +2307,8 @@ const tot=()=>Object.values(S.per).reduce((a,b)=>a+b,0);
 const readTot=()=>Object.entries(S.per).filter(([m])=>isRead(m)).reduce((a,[,b])=>a+b,0);
 const islandDone=i=>WORLDS[i].g.every(g=>(S.per[g[0]]||0)>=REQ);
 const homeCount=()=>Object.keys(S.home).length;
-function medalList(){return [
+const medalList=()=>medalListAll().filter(m=>!(m[0]==='compra'&&!shopOn()&&!homeOn())&&!(m[0]==='casa'&&!homeOn()));
+function medalListAll(){return [
  ['primer','🌟','Primer acierto',()=>tot()>=1],['a50','🥉','50 aciertos',()=>tot()>=50],['a200','🥈','200 aciertos',()=>tot()>=200],['a500','🥇','500 aciertos',()=>tot()>=500],['a1000','💎','1.000 aciertos',()=>tot()>=1000],
  ['lector','📖','30 aciertos leyendo',()=>readTot()>=30],['lector2','📚','150 aciertos leyendo',()=>readTot()>=150],['lector3','🦉','400 aciertos leyendo',()=>readTot()>=400],
  ['combo10','🔥','10 aciertos seguidos',()=>S.best>=10],['combo25','☄️','25 aciertos seguidos',()=>S.best>=25],
@@ -2228,86 +2331,141 @@ function renderMedals(){
    Zonas que se compran (Casa gratis, Jardín, Granja, Playa). En cada zona se compran cosas.
    La mascota se mueve sola y usa las cosas; los animales caminan, vuelan o nadan solos. */
 const ZONES=[{id:'casa',t:'Casa',ic:'🏠',price:0},{id:'jardin',t:'Jardín',ic:'🌷',price:150},{id:'granja',t:'Granja',ic:'🐄',price:300},{id:'playa',t:'Playa',ic:'🏖️',price:450}];
-/* [id, zona, emoji, precio, x%, y%, tipo, acción]  tipo: spot (la mascota lo usa), deco, rug, pet (camina), fly, float, swimmer, drive */
+/* Plano visto desde arriba (coordenadas en % del plano). La casa tiene 4 piezas; afuera están jardín, granja y playa. */
+const AREAS={dorm:{z:'casa',t:'Dormitorio',r:[3,4,29,30]},living:{z:'casa',t:'Living',r:[29,4,55,30]},cocina:{z:'casa',t:'Cocina',r:[3,30,29,56]},juegos:{z:'casa',t:'Sala de juegos',r:[29,30,55,56]},
+  jardin:{z:'jardin',t:'Jardín',r:[55,4,97,56]},granja:{z:'granja',t:'Granja',r:[3,56,55,96]},playa:{z:'playa',t:'Playa',r:[55,56,97,96]}};
+const HUB=[29,30];
+const LINKS=[['dorm','living',[[26,27],HUB,[32,27]]],['dorm','cocina',[[26,27],HUB,[26,33]]],['dorm','juegos',[[26,27],HUB,[32,33]]],['living','cocina',[[32,27],HUB,[26,33]]],
+  ['living','juegos',[[32,27],HUB,[32,33]]],['cocina','juegos',[[26,33],HUB,[32,33]]],['juegos','jardin',[[50,44],[60,44]]],['cocina','granja',[[14,52],[14,61]]],
+  ['jardin','playa',[[76,52],[76,61]]],['granja','playa',[[50,72],[60,72]]]];
+/* [id, zona, emoji, precio, x%, y%, tipo, acción, pieza]  tipo: spot (la mascota lo usa), deco, rug, pet (camina), fly, float, swimmer, drive */
 const HITEMS=[
- ['cama','casa','🛏️',120,14,76,'spot','sleep'],['sillón','casa','🛋️',120,84,78,'spot','sit'],['tele','casa','📺',180,50,34,'spot','watch'],['comida','casa','🍲',45,36,82,'spot','eat'],
- ['juguetes','casa','🧸',90,64,86,'spot','play'],['piano','casa','🎹',150,68,60,'spot','music'],['libros','casa','📚',60,6,58,'spot','read'],['planta','casa','🪴',60,95,56,'deco'],
- ['cuadro','casa','🖼️',60,26,20,'deco'],['ventana','casa','🪟',90,76,18,'deco'],['alfombra','casa','',90,50,90,'rug'],['pecera','casa','🐠',150,93,32,'deco'],
- ['globos','casa','🎈',45,6,24,'deco'],['estrellas','casa','✨',45,50,7,'deco'],['perro','casa','🐕',240,22,88,'pet'],['gato','casa','🐈',240,78,90,'pet'],
- ['árbol','jardin','🌳',60,14,46,'spot','shade'],['flores','jardin','🌷',45,72,84,'spot','smell'],['tobogán','jardin','🛝',150,84,58,'spot','slide'],['pelota','jardin','⚽',45,46,86,'spot','kick'],
- ['piscina','jardin','🛟',120,28,84,'spot','swim'],['casita del perro','jardin','🏡',90,92,40,'deco'],['mariposas','jardin','🦋',60,60,28,'fly'],['pájaros','jardin','🐦',60,30,22,'fly'],['conejo','jardin','🐇',120,50,80,'pet'],
- ['granero','granja','🛖',90,86,38,'deco'],['huerto','granja','🥕',60,18,84,'spot','harvest'],['bebedero','granja','🪣',45,62,58,'spot','water'],['tractor','granja','🚜',240,40,56,'drive'],
- ['gallinas','granja','🐔',90,40,82,'pet'],['pollitos','granja','🐤',60,52,90,'pet'],['vaca','granja','🐄',150,64,72,'pet'],['oveja','granja','🐑',120,28,70,'pet'],['chancho','granja','🐖',120,72,88,'pet'],['caballo','granja','🐎',210,14,64,'pet'],
- ['sombrilla','playa','⛱️',60,18,70,'spot','rest'],['castillo de arena','playa','🏰',90,70,84,'spot','build'],['pelota de playa','playa','🏐',45,44,82,'spot','kick'],['palmera','playa','🌴',60,92,56,'deco'],
- ['cangrejo','playa','🦀',60,84,90,'pet'],['bote','playa','⛵',150,60,38,'float'],['tabla de surf','playa','🏄',150,28,42,'float'],['delfín','playa','🐬',210,82,36,'swimmer'],['gaviotas','playa','🕊️',45,40,14,'fly']
+ ['cama','casa','🛏️',120,9,13,'spot','sleep','dorm'],['cuadro','casa','🖼️',60,16,7,'deco',0,'dorm'],['ventana','casa','🪟',90,24,7,'deco',0,'dorm'],['libros','casa','📚',60,6,24,'spot','read','dorm'],
+ ['estrellas','casa','✨',45,17,19,'deco',0,'dorm'],['globos','casa','🎈',45,25,24,'deco',0,'dorm'],['gato','casa','🐈',240,20,25,'pet',0,'dorm'],
+ ['tele','casa','📺',180,42,8,'spot','watch','living'],['alfombra','casa','',90,42,17,'rug',0,'living'],['sillón','casa','🛋️',120,42,22,'spot','sit','living'],['planta','casa','🪴',60,52,8,'deco',0,'living'],
+ ['pecera','casa','🐠',150,51,17,'deco',0,'living'],['perro','casa','🐕',240,50,24,'pet',0,'living'],
+ ['comida','casa','🍲',45,16,43,'spot','eat','cocina'],['tetera','casa','🫖',45,6,35,'spot','tea','cocina'],['frutas','casa','🍎',45,24,50,'deco',0,'cocina'],['refri','casa','🧊',90,6,50,'deco',0,'cocina'],
+ ['juguetes','casa','🧸',90,35,41,'spot','play','juegos'],['piano','casa','🎹',150,50,35,'spot','music','juegos'],['puzle','casa','🧩',45,42,50,'spot','puzzle','juegos'],
+ ['árbol','jardin','🌳',60,63,13,'spot','shade','jardin'],['tobogán','jardin','🛝',150,90,14,'spot','slide','jardin'],['pelota','jardin','⚽',45,76,30,'spot','kick','jardin'],['piscina','jardin','🛟',120,64,40,'spot','swim','jardin'],
+ ['flores','jardin','🌷',45,90,48,'spot','smell','jardin'],['casita del perro','jardin','🏡',90,92,32,'deco',0,'jardin'],['mariposas','jardin','🦋',60,80,10,'fly',0,'jardin'],['pájaros','jardin','🐦',60,70,8,'fly',0,'jardin'],['conejo','jardin','🐇',120,82,40,'pet',0,'jardin'],
+ ['granero','granja','🛖',90,9,64,'deco',0,'granja'],['bebedero','granja','🪣',45,30,66,'spot','water','granja'],['huerto','granja','🥕',60,44,90,'spot','harvest','granja'],['tractor','granja','🚜',240,40,64,'drive',0,'granja'],
+ ['gallinas','granja','🐔',90,20,84,'pet',0,'granja'],['pollitos','granja','🐤',60,26,90,'pet',0,'granja'],['vaca','granja','🐄',150,38,76,'pet',0,'granja'],['oveja','granja','🐑',120,14,76,'pet',0,'granja'],
+ ['chancho','granja','🐖',120,48,80,'pet',0,'granja'],['caballo','granja','🐎',210,22,70,'pet',0,'granja'],
+ ['sombrilla','playa','⛱️',60,63,64,'spot','rest','playa'],['castillo de arena','playa','🏰',90,88,70,'spot','build','playa'],['pelota de playa','playa','🏐',45,74,74,'spot','kick','playa'],['palmera','playa','🌴',60,93,60,'deco',0,'playa'],
+ ['cangrejo','playa','🦀',60,80,78,'pet',0,'playa'],['bote','playa','⛵',150,66,90,'float',0,'playa'],['tabla de surf','playa','🏄',150,84,90,'float',0,'playa'],['delfín','playa','🐬',210,92,91,'swimmer',0,'playa'],['gaviotas','playa','🕊️',45,72,60,'fly',0,'playa']
 ];
 const ACT={sleep:['💤','Zzz… qué rica la siesta'],sit:['😊','Qué cómodo el sillón'],watch:['📺','Me encantan los dibujos animados'],eat:['😋','¡Qué rica la comida!'],play:['🧸','¡A jugar!'],music:['🎵','La, la, la'],read:['📖','Me gusta leer cuentos'],
- shade:['😌','Qué rica la sombra'],smell:['🌸','Mmm, huelen rico'],slide:['🛝','¡Weee!'],kick:['⚽','¡Gol!'],swim:['💦','¡Splash!'],harvest:['🥕','¡Coseché zanahorias!'],water:['💧','Agua fresca para los animales'],rest:['😎','Qué rico el sol'],build:['🏰','Hice un castillo']};
+ tea:['☕','Un tecito calentito'],puzzle:['🧩','¡Armé el puzle!'],shade:['😌','Qué rica la sombra'],smell:['🌸','Mmm, huelen rico'],slide:['🛝','¡Weee!'],kick:['⚽','¡Gol!'],swim:['💦','¡Splash!'],harvest:['🥕','¡Coseché zanahorias!'],
+ water:['💧','Agua fresca para los animales'],rest:['😎','Qué rico el sol'],build:['🏰','¡Mi castillo de arena!']};
 const zoneOf=id=>HITEMS.find(h=>h[0]===id)?.[1];
+const areaOpen=a=>!!S.zones[AREAS[a].z];
+const areaAt=(x,y)=>Object.keys(AREAS).find(a=>{const r=AREAS[a].r;return x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]})||'juegos';
+const inArea=(a,m=5)=>{const r=AREAS[a].r;return [rnd(r[0]+m,r[2]-m),rnd(r[1]+m+3,r[3]-m)]};
+function route(from,to){ /* camino por puertas entre piezas abiertas (búsqueda en anchura) */
+  if(from===to)return [];const prev={[from]:null},q=[from];
+  while(q.length){const a=q.shift();for(const [x,y,pts] of LINKS){let n=null,p=null;if(x===a){n=y;p=pts}else if(y===a){n=x;p=[...pts].reverse()}
+    if(n&&prev[n]===undefined&&areaOpen(n)){prev[n]=[a,p];q.push(n)}}}
+  if(prev[to]===undefined)return null;const out=[];let c=to;while(prev[c]){out.unshift(...prev[c][1]);c=prev[c][0]}return out;
+}
+function planSVG(){
+  return `<svg class="plan" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
+   <pattern id="pWood" width="100" height="3" patternUnits="userSpaceOnUse"><rect width="100" height="3" fill="#e3b27a"/><rect y="2.6" width="100" height=".4" fill="#c98f55"/></pattern>
+   <pattern id="pTile" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#f4f1ea"/><rect width="2" height="2" fill="#bfe3ef"/><rect x="2" y="2" width="2" height="2" fill="#bfe3ef"/></pattern>
+   <pattern id="pMat" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#ffe27a"/><rect width="3" height="3" fill="#ffd23f"/><rect x="3" y="3" width="3" height="3" fill="#ffd23f"/></pattern>
+   <pattern id="pGrass" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#8fd16f"/><path d="M1 3l.5-1 .5 1M3 1l.5-1 .5 1" stroke="#6fbb55" stroke-width=".4" fill="none"/></pattern>
+   <pattern id="pDirt" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#b7d98a"/><circle cx="2" cy="2" r=".5" fill="#9cc46f"/></pattern>
+   <pattern id="pSand" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#f6dca0"/><circle cx="1" cy="1" r=".35" fill="#e6c27c"/><circle cx="3.5" cy="3" r=".3" fill="#e6c27c"/></pattern>
+  </defs>
+  <rect x="0" y="0" width="100" height="100" fill="url(#pGrass)"/>
+  <rect x="55" y="4" width="42" height="52" fill="url(#pGrass)"/>
+  <path d="M55 44 H70 Q76 44 76 50 V56" fill="none" stroke="#e8d9b5" stroke-width="10" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+  <rect x="3" y="56" width="52" height="40" fill="url(#pDirt)"/>
+  <rect x="10" y="80" width="40" height="14" fill="#a0663c" opacity=".45" rx="1"/>
+  <rect x="55" y="56" width="42" height="40" fill="url(#pSand)"/>
+  <path d="M55 84 Q65 80 76 84 T97 83 V96 H55 Z" fill="#4fb3e8"/><path d="M55 86 Q65 82 76 86 T97 85" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".8"/>
+  <rect x="3" y="4" width="26" height="26" fill="#cfe3ff"/><rect x="29" y="4" width="26" height="26" fill="url(#pWood)"/>
+  <rect x="3" y="30" width="26" height="26" fill="url(#pTile)"/><rect x="29" y="30" width="26" height="26" fill="url(#pMat)"/>
+  <g stroke="#7a4b2a" stroke-width="9" vector-effect="non-scaling-stroke" stroke-linecap="square" fill="none">
+   <path vector-effect="non-scaling-stroke" d="M3 4 H55 V40 M55 48 V56 H18 M10 56 H3 V4"/>
+   <path vector-effect="non-scaling-stroke" d="M29 4 V26 M29 34 V56 M3 30 H25 M33 30 H55"/></g>
+  <g stroke="#fff" stroke-width="4" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="6 4">
+   <path vector-effect="non-scaling-stroke" d="M3 58 V96 H55 V80 M55 64 V58 H18"/><path vector-effect="non-scaling-stroke" d="M57 56 H72 M80 56 H97"/></g>
+  </svg>`;
+}
 function roomHTML(){return ''}
-let HT=[];function homeStop(){HT.forEach(clearTimeout);HT.forEach(clearInterval);HT=[]}
+let HT=[],petArea='juegos';function homeStop(){HT.forEach(clearTimeout);HT.forEach(clearInterval);HT=[]}
 function renderHome(){
   homeStop();S.zone=S.zone||'casa';S.zones=S.zones||{casa:1};
   $('homeTitle').textContent=`La casa de ${S.gname}`;
   $('zoneTabs').innerHTML=ZONES.map(z=>`<button class="tab ${S.zone===z.id?'on':''}" id="zt-${z.id}" data-z="${z.id}" aria-pressed="${S.zone===z.id}">${z.ic} ${z.t}${S.zones[z.id]?'':' 🔒'}</button>`).join('');
   $('zoneTabs').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{S.zone=b.dataset.z;$('homeMsg').textContent='';renderHome()});
-  const z=ZONES.find(x=>x.id===S.zone),open=!!S.zones[z.id],sc=$('scene');
-  sc.className=`scene z-${z.id} ${open?'':'locked'}`;
-  const its=HITEMS.filter(h=>h[1]===z.id&&S.home[h[0]]===1);
-  const trophies=z.id==='casa'?Object.keys(S.bosses).length:0;
-  sc.innerHTML=(z.id==='granja'?'<div class="fence"></div>':'')+its.map(([id,,e,,x,y,k])=>k==='rug'?`<div class="rug" style="left:${x}%;top:${y}%"></div>`
-      :`<span class="hit k-${k}" id="hi-${id.replace(/\s/g,'_')}" data-k="${k}" style="left:${x}%;top:${y}%">${e}</span>`).join('')
-    +(trophies?`<div class="shelf hs">${'🏆'.repeat(trophies)}</div>`:'')
-    +(open?`<div class="hpet" id="hpet" style="left:50%;top:80%"><span class="bub" id="hbub" hidden></span>${guideSVG(S.eq,'happy')}</div>`
-      :`<div class="zlock"><b>${z.ic} ${z.t}</b><span>Desbloquea esta zona para ${S.gname}</span><button class="hbtn" id="buyZone">Comprar por ${COIN} ${z.price}</button></div>`);
-  if(!open){$('buyZone').onclick=()=>buyZone(z);renderHomeShop(z,false);return}
-  renderHomeShop(z,true);petLife(z.id);animalLife();
+  const z=ZONES.find(x=>x.id===S.zone),sc=$('scene');
+  sc.className='scene plan2d';
+  const its=HITEMS.filter(h=>S.zones[h[1]]&&S.home[h[0]]===1),trophies=Object.keys(S.bosses).length;
+  const lab=Object.entries(AREAS).map(([a,o])=>`<span class="alab" style="left:${o.r[0]+1}%;top:${o.r[1]+1}%">${o.t}</span>`).join('');
+  const locks=ZONES.filter(q=>!S.zones[q.id]).map(q=>{const r=Object.values(AREAS).find(o=>o.z===q.id).r;
+    return `<button class="alock ${S.zone===q.id?'sel':''}" data-z="${q.id}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]-r[0]}%;height:${r[3]-r[1]}%"><b>🔒 ${q.ic} ${q.t}</b><span>${COIN} ${q.price}</span></button>`}).join('');
+  sc.innerHTML=planSVG()+lab
+    +its.map(([id,,e,,x,y,k])=>k==='rug'?`<div class="rug" style="left:${x}%;top:${y}%"></div>`
+      :`<span class="hit k-${k}" id="hi-${id.replace(/\s/g,'_')}" data-k="${k}" data-a="${HITEMS.find(h=>h[0]===id)[8]}" style="left:${x}%;top:${y}%">${e}</span>`).join('')
+    +(trophies?`<div class="shelf hs" title="Trofeos de jefes">${'🏆'.repeat(trophies)}</div>`:'')
+    +`<div class="hpet" id="hpet" style="left:40%;top:48%"><span class="bub" id="hbub" hidden></span>${guideSVG(S.eq,'happy')}</div>`+locks;
+  petArea='juegos';
+  sc.querySelectorAll('.alock').forEach(b=>b.onclick=()=>{const q=ZONES.find(x=>x.id===b.dataset.z);S.zone=q.id;renderHome();say(`${q.t}. Cuesta ${q.price} puntos`)});
+  renderHomeShop(z,!!S.zones[z.id]);petLife();animalLife();
   $('hpet').onclick=()=>{const p=$('hpet');p.classList.remove('jump');void p.offsetWidth;p.classList.add('jump');bubble(pick(['❤️','😄','👋','⭐']),1500);say(pick([`¡Hola! Soy ${S.gname}`,'¡Me haces cosquillas!','¡Te quiero mucho!','¿Jugamos?']))};
 }
 function renderHomeShop(z,open){
   const list=HITEMS.filter(h=>h[1]===z.id);
-  $('homeShop').innerHTML=`<h3>${open?`Cosas para ${z.t.toLowerCase()==='casa'?'la casa':'el '+z.t.toLowerCase()}`.replace('el granja','la granja').replace('el playa','la playa'):'Lo que podrás comprar aquí'}</h3><div class="items">${list.map(([id,,e,pr])=>{const own=S.home[id]!==undefined,on=S.home[id]===1;
-    return `<button class="item ${on?'on':''} ${!open||(!own&&S.stars<pr)?'lock':''}" id="ho-${id.replace(/\s/g,'_')}" data-h="${id}" ${open?'':'disabled'}><span class="he">${e||'🟫'}</span><span>${id}</span><span class="pr">${on?'Puesto':own?'Guardado':`${COIN}${pr}`}</span></button>`}).join('')}</div>`;
+  const card=([id,,e,pr])=>{const own=S.home[id]!==undefined,on=S.home[id]===1;
+    return `<button class="item ${on?'on':''} ${!open||(!own&&S.stars<pr)?'lock':''}" id="ho-${id.replace(/\s/g,'_')}" data-h="${id}" ${open?'':'disabled'}><span class="he">${e||'🟫'}</span><span>${id}</span><span class="pr">${on?'Puesto':own?'Guardado':`${COIN}${pr}`}</span></button>`};
+  const groups=z.id==='casa'?['dorm','living','cocina','juegos'].map(a=>[AREAS[a].t,list.filter(h=>h[8]===a)]):[[null,list]];
+  $('homeShop').innerHTML=(open?'':`<div class="zbuy"><b>${z.ic} ${z.t}</b><span>Desbloquea este lugar para ${S.gname}</span><button class="hbtn" id="buyZone">Comprar por ${COIN} ${z.price}</button></div><h3>Lo que podrás poner aquí</h3>`)
+    +groups.map(([t,l])=>`${t?`<h3>${t}</h3>`:open?`<h3>Cosas para ${{jardin:'el jardín',granja:'la granja',playa:'la playa'}[z.id]}</h3>`:''}<div class="items">${l.map(card).join('')}</div>`).join('');
+  if(!open)$('buyZone').onclick=()=>buyZone(z);
   $('homeShop').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>buyHome(b.dataset.h));
 }
 function buyZone(z){
   if(S.stars<z.price){$('homeMsg').textContent=`Te faltan ${z.price-S.stars} puntos`;say(`Te faltan ${z.price-S.stars} puntos. ¡Sigue jugando para ganar más!`);return}
-  S.stars-=z.price;S.zones[z.id]=1;setStars();save();say(`¡Genial! Ahora tenemos ${z.t==='Casa'?'casa':z.t==='Jardín'?'un jardín':'una '+z.t.toLowerCase()}`);$('homeMsg').textContent=`¡Desbloqueaste: ${z.t}!`;checkMedals();renderHome();
+  S.stars-=z.price;S.zones[z.id]=1;setStars();save();say(`¡Genial! Ahora tenemos ${z.t==='Jardín'?'un jardín':'una '+z.t.toLowerCase()}`);renderHome();$('homeMsg').textContent=`¡Desbloqueaste: ${z.t}!`;checkMedals();
 }
 function buyHome(id){
-  const it=HITEMS.find(h=>h[0]===id),pr=it[3],msg=$('homeMsg');
-  if(S.home[id]===undefined){if(S.stars<pr){msg.textContent=`Te faltan ${pr-S.stars} puntos`;say(`Te faltan ${pr-S.stars} puntos`);return}
-    S.stars-=pr;S.home[id]=1;setStars();msg.textContent=`¡Llegó: ${id}!`;say(it[6]==='pet'?`¡Bienvenido, ${id}!`:'¡Qué lindo! Me encanta')}
-  else{S.home[id]=S.home[id]?0:1;msg.textContent=S.home[id]?`Pusiste: ${id}`:`Guardaste: ${id}`}
-  save();checkMedals();renderHome();
+  const it=HITEMS.find(h=>h[0]===id),pr=it[3];let m;
+  if(S.home[id]===undefined){if(S.stars<pr){$('homeMsg').textContent=`Te faltan ${pr-S.stars} puntos`;say(`Te faltan ${pr-S.stars} puntos`);return}
+    S.stars-=pr;S.home[id]=1;setStars();m=`¡Llegó: ${id}!`;say(it[6]==='pet'?`¡Bienvenido, ${id}!`:'¡Qué lindo! Me encanta')}
+  else{S.home[id]=S.home[id]?0:1;m=S.home[id]?`Pusiste: ${id}`:`Guardaste: ${id}`}
+  save();checkMedals();renderHome();$('homeMsg').textContent=m;
 }
 function bubble(t,ms=2600){const b=$('hbub');if(!b)return;b.textContent=t;b.hidden=false;clearTimeout(b._t);b._t=setTimeout(()=>{b.hidden=true},ms)}
-function movePet(x,y,cb){const p=$('hpet');if(!p)return;const cx=parseFloat(p.style.left),cy=parseFloat(p.style.top),d=Math.hypot(x-cx,y-cy),t=Math.max(.6,d*.05);
-  p.classList.toggle('flip',x<cx);p.classList.add('walk');p.style.transitionDuration=t+'s';p.style.left=x+'%';p.style.top=y+'%';
-  HT.push(setTimeout(()=>{p.classList.remove('walk');cb&&cb()},t*1000+80))}
-function petLife(zid){
+function moveTo(x,y,cb){const p=$('hpet');if(!p)return;const cx=parseFloat(p.style.left),cy=parseFloat(p.style.top),d=Math.hypot(x-cx,y-cy),t=Math.max(.35,d*.06);
+  if(Math.abs(x-cx)>1)p.classList.toggle('flip',x<cx);p.classList.add('walk');p.style.transitionDuration=t+'s';p.style.left=x+'%';p.style.top=y+'%';
+  HT.push(setTimeout(()=>{p.classList.remove('walk');cb&&cb()},t*1000+60))}
+function movePet(x,y,cb){ /* camina por las puertas hasta el destino */
+  const to=areaAt(x,y),path=route(petArea,to);if(!path){cb&&HT.push(setTimeout(cb,300));return}
+  const pts=[...path,[x,y]];const step=()=>{if(!pts.length){petArea=to;cb&&cb();return}const [a,b]=pts.shift();moveTo(a,b,step)};step();
+}
+function petLife(){
   const tick=()=>{
     if($('homeView').hidden||!$('hpet'))return;
-    const spots=HITEMS.filter(h=>h[1]===zid&&S.home[h[0]]===1&&h[6]==='spot'),r=Math.random();
-    if(spots.length&&r<.6){const [id,,,,x,y,,act]=pick(spots);
-      const floor={casa:70,jardin:62,granja:62,playa:64}[zid]||66;
-      movePet(Math.min(90,Math.max(10,x+(x>50?-7:7))),Math.min(92,Math.max(floor,y+6)),()=>{const [ic]=ACT[act];bubble(ic,3200);const el=$('hi-'+id.replace(/\s/g,'_'));
+    const spots=HITEMS.filter(h=>S.zones[h[1]]&&S.home[h[0]]===1&&h[6]==='spot'),r=Math.random();
+    if(spots.length&&r<.6){const [id,,,,x,y,,act,a]=pick(spots),R=AREAS[a].r;
+      movePet(Math.min(R[2]-3,Math.max(R[0]+3,x+(x>(R[0]+R[2])/2?-5:5))),Math.min(R[3]-2,Math.max(R[1]+7,y+6)),()=>{const [ic]=ACT[act];bubble(ic,3200);const el=$('hi-'+id.replace(/\s/g,'_'));
         if(el){el.classList.remove('act');void el.offsetWidth;el.classList.add('act')}
-        if(act==='kick'&&el){el.style.transition='left 1s ease-out, top 1s ease-out';el.style.left=rnd(15,85)+'%';el.style.top=rnd(76,90)+'%'}
+        if(act==='kick'&&el){const [nx,ny]=inArea(a,6);el.style.transition='left 1s ease-out, top 1s ease-out';el.style.left=nx+'%';el.style.top=Math.min(ny,a==='playa'?80:ny)+'%'}
         if(act==='sleep')$('hpet')?.classList.add('zz');HT.push(setTimeout(()=>{$('hpet')?.classList.remove('zz');tick()},3600))})}
-    else if(r<.88)movePet(rnd(12,88),rnd(zid==='playa'?62:66,90),()=>HT.push(setTimeout(tick,rnd(600,1600))));
+    else if(r<.88){const open=Object.keys(AREAS).filter(areaOpen),a=pick(open);let [x,y]=inArea(a,5);if(a==='playa')y=Math.min(y,78);movePet(x,y,()=>HT.push(setTimeout(tick,rnd(600,1600))))}
     else{const p=$('hpet');p.classList.remove('jump');void p.offsetWidth;p.classList.add('jump');bubble(pick(['❤️','🎶','😄','⭐','👋']),1600);HT.push(setTimeout(tick,1800))}
   };
   HT.push(setTimeout(tick,900));
 }
 function animalLife(){
   const move=()=>{if($('homeView').hidden)return;
-    document.querySelectorAll('#scene .hit').forEach(el=>{const k=el.dataset.k;if(!['pet','fly','float','swimmer','drive'].includes(k)||Math.random()<.35)return;
+    document.querySelectorAll('#scene .hit').forEach(el=>{const k=el.dataset.k,a=el.dataset.a,R=AREAS[a].r;if(!['pet','fly','float','swimmer','drive'].includes(k)||Math.random()<.35)return;
       const cx=parseFloat(el.style.left);let x,y;
-      if(k==='pet'){x=rnd(8,92);y=rnd(S.zone==='playa'?66:62,92)}
-      else if(k==='fly'){x=rnd(8,92);y=rnd(8,40)}
-      else if(k==='drive'){x=rnd(10,90);y=parseFloat(el.style.top)}
-      else{x=rnd(10,90);y=rnd(32,46)}
+      if(k==='pet'){[x,y]=inArea(a,4);if(a==='playa')y=Math.min(y,79)}
+      else if(k==='fly'){x=rnd(R[0]+3,R[2]-3);y=rnd(R[1]+3,R[1]+(R[3]-R[1])*.5)}
+      else if(k==='drive'){x=rnd(R[0]+16,R[2]-5);y=parseFloat(el.style.top)}
+      else{x=rnd(R[0]+5,R[2]-4);y=rnd(88,93)}
       el.classList.toggle('flip',x>cx);el.style.transition=`left ${k==='fly'?2.5:4}s ease-in-out, top ${k==='fly'?2.5:4}s ease-in-out`;el.style.left=x+'%';el.style.top=y+'%';
       if(k==='swimmer'){el.classList.remove('dive');void el.offsetWidth;el.classList.add('dive')}})};
   HT.push(setInterval(move,3200));HT.push(setTimeout(move,400));
@@ -2362,6 +2520,17 @@ function checkLimit(){
 $('tlForm').addEventListener('submit',e=>{e.preventDefault();
   if(+$('tlAns').value===tlA){S.playSec=0;save();$('tlock').hidden=true;say('¡Listo! Pueden seguir jugando')}
   else{$('tlMsg').textContent='No es correcto. Prueba con esta otra';tlQuestion()}});
+function fillVoices(){
+  let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
+  const opt=(l,cur)=>`<option value="">Automática</option>`+vs.filter(v=>new RegExp('^'+l,'i').test(v.lang)).map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${v.name===cur?'selected':''}>${v.name} (${v.lang})</option>`).join('');
+  $('pVoz').innerHTML=opt('es',S.vname);$('pVozEn').innerHTML=opt('en',S.venName);
+  $('pVel').value=String(S.vrate||1);$('pTono').value=String(S.vpitch||1.1);
+}
+$('pVoz').addEventListener('change',e=>{S.vname=e.target.value;save();pickVoice();say(`Hola, soy ${S.gname}. Así sueno ahora`)});
+$('pVozEn').addEventListener('change',e=>{S.venName=e.target.value;save();pickEn();sayMix([['Hello! I am '+S.gname,'en']])});
+$('pVel').addEventListener('change',e=>{S.vrate=+e.target.value;save()});
+$('pTono').addEventListener('change',e=>{S.vpitch=+e.target.value;save()});
+$('pProbar').onclick=()=>sayMix([[`Hola, soy ${S.gname}. ¡Vamos a jugar!`,'es'],['Hello! Let\'s play!','en']]);
 $('pLim').value=String(S.limitMin===undefined?20:S.limitMin);
 $('pLim').addEventListener('change',e=>{S.limitMin=+e.target.value;save();checkLimit()});
 function view(v){
@@ -2386,12 +2555,12 @@ function show(m,speak){
 }
 $('toMap').onclick=$('toMapS').onclick=()=>view('map');
 $('toMapH').onclick=()=>{S.world=null;view('map')};
-$('toShop').onclick=()=>view('shop');
+$('toShop').onclick=()=>{if(shopOn())view('shop')};
 $('toMedals').onclick=()=>view('medal');$('toMapM').onclick=$('toMapP').onclick=()=>view('map');$('toParents').onclick=()=>view('parent');
-$('tabRopa').onclick=()=>{S.shopTab='ropa';renderShop()};$('tabCasa').onclick=()=>{S.shopTab='ropa';view('home')};
-$('toHome').onclick=()=>view('home');$('toMapHome').onclick=()=>view('map');
+$('tabRopa').onclick=()=>{S.shopTab='ropa';renderShop()};$('tabCasa').onclick=()=>{S.shopTab='ropa';if(homeOn())view('home')};
+$('toHome').onclick=()=>{if(homeOn())view('home')};$('toMapHome').onclick=()=>view('map');
 
-const KEYS=['stars','rl','cl','mz','bl','dn','per','own','eq','gname','lastW','v3','unlockAll','nv','streak','lastChal','chals','medals','home','bosses','time','day','err','miss','best','exp','zones','playSec','playDay','limitMin','chars','pt'];
+const KEYS=['stars','rl','cl','mz','bl','dn','per','own','eq','gname','lastW','v3','unlockAll','nv','streak','lastChal','chals','medals','home','bosses','time','day','err','miss','best','exp','zones','playSec','playDay','limitMin','chars','pt','noShop','noHome','vname','venName','vrate','vpitch'];
 const pack=()=>Object.fromEntries(KEYS.map(k=>[k,S[k]]));
 function save(){try{localStorage.setItem('jal-state',JSON.stringify(pack()))}catch(e){}}
 function load(d){
@@ -2406,7 +2575,7 @@ function load(d){
   if(d&&d.c)S.c=d.c;if(d&&d.v)S.v=d.v;
 }
 function start(d){
-  load(d||{});setStars();renderGuide();setTimeout(checkMedals,1500);setTimeout(()=>{$('pLim').value=String(S.limitMin);checkLimit()},400);
+  load(d||{});setStars();renderGuide();setTimeout(checkMedals,1500);setTimeout(()=>{$('pLim').value=String(S.limitMin);checkLimit()},400);applyGam();pickAll();
   const m=d&&d.mode;
   if(m&&(TITLES[m])&&m!=='simon')show(m,false);else view('map');
 }
